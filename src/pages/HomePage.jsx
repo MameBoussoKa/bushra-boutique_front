@@ -338,6 +338,7 @@ function CategoryCarousel({ categories }) {
               to={category.link}
               key={`${category.slug}-${index}`}
               className={`home-category home-category--${category.slug}`}
+              style={{ '--i': Math.min(index, 9) }}
               aria-hidden={isCopy || undefined}
               tabIndex={isCopy ? -1 : undefined}
             >
@@ -471,7 +472,7 @@ export default function HomePage() {
       {/* 3. PRODUITS — onglets du modèle */}
       <section className="home-catalog home-catalog--tabs" aria-label="Nos sélections de produits">
         <div className="container">
-          <div className="home-tabs" role="tablist" aria-label="Sélections de produits">
+          <div className="home-tabs" role="tablist" aria-label="Sélections de produits" data-reveal>
             {PRODUCT_TABS.map((tab) => (
               <button
                 key={tab.id}
@@ -488,13 +489,13 @@ export default function HomePage() {
 
           <div className="home-catalog__grid home-catalog__grid--five" role="tabpanel" key={activeTab}>
             {tabProducts.map((product, index) => (
-              <div className="home-catalog__item" style={{ '--stagger': `${index * 70}ms` }} key={product.id}>
+              <div className="home-catalog__item" data-reveal style={{ '--stagger': `${(index % 5) * 120}ms` }} key={product.id}>
                 <ProductCard product={product} />
               </div>
             ))}
           </div>
 
-          <div className="home-catalog__foot">
+          <div className="home-catalog__foot" data-reveal>
             <Link to="/produits" className="home-outline-button">
               Voir toute la boutique <ArrowRight size={15} />
             </Link>
@@ -503,14 +504,24 @@ export default function HomePage() {
       </section>
 
       {/* 4. LA MAISON BUSHRA — qui sommes-nous (photo à gauche, texte et photo à droite) */}
-      <section className="home-about" aria-labelledby="home-about-title">
+      <section className="home-about home-about--anim" aria-labelledby="home-about-title">
         <div className="home-about__media" data-reveal>
           <img src="/images/maison-bushra-dame-hd.jpg" alt="Une cliente Bushra en robe de dentelle blanche près d’un encensoir sur support en spirale" loading="lazy" />
         </div>
         <div className="home-about__body">
           <div className="home-about__text" data-reveal>
             <span className="home-about__eyebrow">Qui sommes-nous ?</span>
-            <h2 className="home-about__title" id="home-about-title">Bushra Machallah</h2>
+            <h2 className="home-about__title" id="home-about-title" aria-label="Bushra Machallah">
+              {'Bushra Machallah'.split(' ').map((word, wordIndex) => (
+                <span key={word} className="home-about__word" aria-hidden="true">
+                  {Array.from(word).map((letter, index) => (
+                    <span key={index} className="home-about__letter" style={{ '--letter': wordIndex * 7 + index }}>
+                      {letter}
+                    </span>
+                  ))}
+                </span>
+              ))}
+            </h2>
             <p className="home-about__desc">
               Spécialisée dans l’art des senteurs sénégalaises, Bushra Machallah révolutionne l’encensoir en alliant
               tradition et modernité. Encensoirs artisanaux, thiouraye, gowé et brumes d’intérieur : chaque création
@@ -525,7 +536,7 @@ export default function HomePage() {
       </section>
 
       {/* 5. BANDE DÉFILANTE */}
-      <section className="home-marquee" aria-hidden="true">
+      <section className="home-marquee" aria-hidden="true" data-reveal>
         <div className="home-marquee__track">
           {[0, 1].map((group) => (
             <div className="home-marquee__group" key={group}>
@@ -544,9 +555,9 @@ export default function HomePage() {
       <section className="home-best" aria-labelledby="home-best-title">
         <div className="home-best__band">
           <div className="container">
-            <div className="home-best__stars" aria-hidden="true">
+            <div className="home-best__stars" aria-hidden="true" data-reveal>
               {[0, 1, 2, 3, 4].map((star) => (
-                <Star key={star} size={15} fill="currentColor" stroke="none" />
+                <Star key={star} size={15} fill="currentColor" stroke="none" style={{ '--star': star }} />
               ))}
             </div>
             <SectionHeading
@@ -566,7 +577,7 @@ export default function HomePage() {
                 className="home-best__tile"
                 aria-label={item.alt}
                 data-reveal
-                style={{ '--stagger': `${index * 80}ms` }}
+                style={{ '--stagger': `${index * 140}ms` }}
               >
                 <img src={item.img} alt={item.alt} loading="lazy" />
                 <span className="home-best__zoom" aria-hidden="true"><ZoomIn size={22} strokeWidth={1.5} /></span>

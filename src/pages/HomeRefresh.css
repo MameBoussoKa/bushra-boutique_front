@@ -1115,3 +1115,280 @@
     display: none;
   }
 }
+
+/* =====================================================
+   ANIMATIONS DE TOUTE LA PAGE D'ACCUEIL
+   Même vocabulaire que la bannière : apparition floue → nette,
+   traits dorés qui se dessinent, lettres qui se resserrent.
+   Chaque section se déclenche quand elle arrive à l'écran.
+   ===================================================== */
+.home-page [data-reveal] {
+  filter: blur(6px);
+  transition:
+    opacity 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+    transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms),
+    filter 1.1s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms);
+}
+
+.home-page [data-reveal].is-visible {
+  filter: none;
+}
+
+/* ---------- Cercles des univers : ils arrivent l'un après l'autre ---------- */
+.home-universes--overlap .home-category {
+  opacity: 0;
+  animation: home-circle-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(0.9s + var(--i, 0) * 0.13s);
+}
+
+@keyframes home-circle-in {
+  from { opacity: 0; transform: scale(0.88) translateY(14px); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Fin anneau doré qui apparaît autour de chaque cercle */
+.home-universes--overlap .home-category__image-wrap {
+  box-shadow: 0 0 0 0 rgba(196, 160, 90, 0);
+  animation: home-circle-ring 1.4s ease forwards;
+  animation-delay: calc(1.4s + var(--i, 0) * 0.13s);
+}
+
+@keyframes home-circle-ring {
+  0% { box-shadow: 0 0 0 0 rgba(196, 160, 90, 0); }
+  50% { box-shadow: 0 0 0 4px rgba(196, 160, 90, 0.55); }
+  100% { box-shadow: 0 0 0 1px rgba(196, 160, 90, 0.45); }
+}
+
+/* ---------- Produits : onglets puis cartes en cascade ---------- */
+.home-catalog__item {
+  animation: none;
+}
+
+.home-catalog__grid--five {
+  animation: home-tab-fade 0.6s ease both;
+}
+
+@keyframes home-tab-fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.home-catalog--tabs .home-tabs[data-reveal] .home-tab {
+  letter-spacing: 0.3em;
+  transition: letter-spacing 1.2s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.25s ease, color 0.25s ease;
+}
+
+.home-catalog--tabs .home-tabs[data-reveal].is-visible .home-tab {
+  letter-spacing: 0.08em;
+}
+
+/* ---------- Qui sommes-nous ---------- */
+/* Photo de gauche : rideau qui s'ouvre de gauche à droite, léger dézoom
+   (le rideau est sur l'image, pour que la section reste détectable à l'écran) */
+.home-about--anim .home-about__media[data-reveal] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.home-about--anim .home-about__media[data-reveal] img {
+  clip-path: inset(0 100% 0 0);
+  transform: scale(1.12);
+  transition:
+    clip-path 1.6s cubic-bezier(0.65, 0, 0.35, 1),
+    transform 2.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.home-about--anim .home-about__media[data-reveal].is-visible img {
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+
+/* Texte : sur-titre, trait doré, titre lettre par lettre, paragraphe, bouton */
+.home-about--anim .home-about__text[data-reveal] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.home-about--anim .home-about__eyebrow {
+  position: relative;
+  border-bottom-color: transparent;
+  opacity: 0;
+  transition: opacity 0.9s ease 0.2s;
+}
+
+.home-about--anim .home-about__eyebrow::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  bottom: -2px;
+  width: 100%;
+  height: 2px;
+  background: #c4a05a;
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 1s cubic-bezier(0.65, 0, 0.35, 1) 0.7s;
+}
+
+.home-about__word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.home-about__word + .home-about__word {
+  margin-left: 0.28em;
+}
+
+.home-about--anim .home-about__letter {
+  display: inline-block;
+  opacity: 0;
+  filter: blur(6px);
+  transform: translateY(0.3em);
+  transition:
+    opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: calc(1.1s + var(--letter) * 0.06s);
+}
+
+.home-about--anim .home-about__desc {
+  opacity: 0;
+  filter: blur(4px);
+  transform: translateY(16px);
+  transition: opacity 1.1s ease 2.2s, filter 1.1s ease 2.2s, transform 1.1s cubic-bezier(0.22, 1, 0.36, 1) 2.2s;
+}
+
+/* Bouton « Voir plus » : même entrée que le bouton de la bannière */
+.home-about--anim .home-about__cta {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid transparent;
+  background: transparent;
+  color: transparent;
+  letter-spacing: 0.35em;
+  transition: color 0.7s ease 3.6s, letter-spacing 0.7s cubic-bezier(0.22, 1, 0.36, 1) 3.6s, background-color 0.7s ease 3.6s;
+}
+
+.home-about--anim .home-about__cta::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(#c4a05a, #c4a05a) left top / 0 1px no-repeat,
+    linear-gradient(#c4a05a, #c4a05a) left top / 1px 0 no-repeat,
+    linear-gradient(#c4a05a, #c4a05a) right bottom / 0 1px no-repeat,
+    linear-gradient(#c4a05a, #c4a05a) right bottom / 1px 0 no-repeat;
+  transition: background-size 1s cubic-bezier(0.65, 0, 0.35, 1) 2.7s;
+}
+
+.home-about--anim .home-about__text.is-visible .home-about__eyebrow { opacity: 1; }
+.home-about--anim .home-about__text.is-visible .home-about__eyebrow::after { transform: scaleX(1); }
+.home-about--anim .home-about__text.is-visible .home-about__letter { opacity: 1; filter: none; transform: none; }
+.home-about--anim .home-about__text.is-visible .home-about__desc { opacity: 1; filter: none; transform: none; }
+.home-about--anim .home-about__text.is-visible .home-about__cta {
+  background: #c4a05a;
+  color: #ffffff;
+  letter-spacing: 0.12em;
+}
+.home-about--anim .home-about__text.is-visible .home-about__cta::before {
+  background-size: 100% 1px, 1px 100%, 100% 1px, 1px 100%;
+}
+
+.home-about--anim .home-about__text.is-visible .home-about__cta:hover {
+  background: #a8843f;
+  transition-delay: 0s;
+}
+
+/* Photo de droite : arrive en dernier, du bas vers le haut */
+.home-about--anim .home-about__photo[data-reveal] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.home-about--anim .home-about__photo[data-reveal] img {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path 1.5s cubic-bezier(0.65, 0, 0.35, 1) 0.6s;
+}
+
+.home-about--anim .home-about__photo[data-reveal].is-visible img {
+  clip-path: inset(0 0 0 0);
+}
+
+/* ---------- Le meilleur de Bushra ---------- */
+.home-best__stars[data-reveal] {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+.home-best__stars[data-reveal] svg {
+  opacity: 0;
+  transform: scale(0.4) rotate(-40deg);
+  transition: opacity 0.6s ease, transform 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+  transition-delay: calc(var(--star) * 0.15s);
+}
+
+.home-best__stars[data-reveal].is-visible svg {
+  opacity: 1;
+  transform: none;
+}
+
+.home-best .home-heading[data-reveal] {
+  transition-delay: 0.7s;
+}
+
+.home-best__tile[data-reveal] img {
+  transform: scale(1.1);
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1) var(--stagger, 0ms);
+}
+
+.home-best__tile[data-reveal].is-visible img {
+  transform: none;
+}
+
+.home-best__tile[data-reveal].is-visible:hover img {
+  transform: scale(1.06);
+  transition-delay: 0s;
+}
+
+/* Téléphone : effets plus légers (sans flou) pour rester fluide */
+@media (max-width: 640px) {
+  .home-page [data-reveal],
+  .home-about--anim .home-about__letter,
+  .home-about--anim .home-about__desc {
+    filter: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .home-page [data-reveal],
+  .home-universes--overlap .home-category,
+  .home-universes--overlap .home-category__image-wrap,
+  .home-about--anim .home-about__media[data-reveal] img,
+  .home-about--anim .home-about__photo[data-reveal] img,
+  .home-about--anim .home-about__eyebrow,
+  .home-about--anim .home-about__letter,
+  .home-about--anim .home-about__desc,
+  .home-about--anim .home-about__cta,
+  .home-best__stars[data-reveal] svg,
+  .home-best__tile[data-reveal] img {
+    opacity: 1;
+    filter: none;
+    transform: none;
+    clip-path: none;
+    animation: none;
+    transition: none;
+  }
+  .home-about--anim .home-about__cta {
+    background: #c4a05a;
+    color: #ffffff;
+    letter-spacing: 0.12em;
+  }
+  .home-about--anim .home-about__eyebrow::after {
+    transform: none;
+  }
+}
