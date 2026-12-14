@@ -430,9 +430,28 @@ export default function HomePage() {
         <div className="home-hero__veil" aria-hidden="true" />
         <div className="container home-hero__container">
           <div className="home-hero__copy home-hero__copy--animated">
-            <h1 className="home-hero__title home-hero__title--welcome" id="home-title">
-              <span>Bienvenue chez Bushra Machallah</span>
-              <span>La révolution des encensoirs</span>
+            <h1
+              className="home-hero__title home-hero__title--welcome home-hero__title--intro"
+              id="home-title"
+              aria-label="Bienvenue chez Bushra Machallah — La révolution des encensoirs"
+            >
+              {/* Le message de bienvenue s'écrit lettre par lettre, puis le slogan apparaît */}
+              <span className="home-hero__welcome" aria-hidden="true">
+                {'Bienvenue chez Bushra Machallah'.split(' ').map((word, wordIndex, words) => {
+                  const start = words.slice(0, wordIndex).join('').length + wordIndex;
+                  return (
+                    <span key={word} className="home-hero__word">
+                      {Array.from(word).map((letter, index) => (
+                        <span key={index} className="home-hero__letter" style={{ '--letter': start + index }}>
+                          {letter}
+                        </span>
+                      ))}
+                    </span>
+                  );
+                })}
+              </span>
+              <span className="home-hero__rule" aria-hidden="true" />
+              <span className="home-hero__slogan" aria-hidden="true">La révolution des encensoirs</span>
             </h1>
             <div className="home-hero__actions">
               <Link to="/produits" className="home-gold-button">
