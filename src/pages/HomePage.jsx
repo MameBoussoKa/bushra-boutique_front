@@ -210,12 +210,12 @@ const FALLBACK_FEATURES_ITEMS = [
 
 // « The best of the best » : uniquement des photos de produits, sans détails
 const BEST_OF_THE_BEST_IMAGES = [
-  { img: '/images/produits/bushra-59.jpg', alt: 'Duo de coupes blanche et noire sur pied doré' },
-  { img: '/images/produits/bushra-80.jpg', alt: 'Ensemble d’encensoirs dorés sur pieds rayonnants' },
-  { img: '/images/produits/bushra-51.jpg', alt: 'Dômes or, blanc, bronze et noir sur colonnes' },
-  { img: '/images/produits/bushra-30.jpg', alt: 'Encensoirs géométriques argent et bordeaux' },
-  { img: '/images/produits/bushra-39.jpg', alt: 'Duo d’encensoirs doré et blanc sur pied' },
-  { img: '/images/produits/bushra-46.jpg', alt: 'Duo d’encensoirs bleus sur pied' },
+  { img: '/modele_rokhaya.jpg', alt: 'Mabkhara Rokhaya, coupe blanche et pied doré' },
+  { img: '/modele_olivia1 (1).jpg', alt: 'Encensoir Olivia en bois sculpté' },
+  { img: '/modele_diegbi.png', alt: 'Mabkhara Diég Bi en bois' },
+  { img: '/modele_marieme.jpg', alt: 'Encensoir Marieme cuivré' },
+  { img: '/modele_oumou.jpg', alt: 'Trio d’encensoirs Oumou roses' },
+  { img: '/IMG_5424.PNG', alt: 'Coquillage en céramique et son encens' },
 ];
 
 const MARQUEE_WORDS = [

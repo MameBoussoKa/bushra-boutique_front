@@ -476,3 +476,48 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
 }
+
+/* Pagination numérotée de la boutique */
+.products-pagination {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 3rem 0 1rem;
+}
+
+.products-pagination__btn {
+  min-width: 42px;
+  height: 42px;
+  padding: 0 0.75rem;
+  border: 1px solid #e3d6bd;
+  background: #fff;
+  color: #201e1a;
+  font-size: 0.92rem;
+  font-weight: 500;
+  transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+
+.products-pagination__btn:hover:not(:disabled) {
+  border-color: #c4a05a;
+  color: #8f6f32;
+}
+
+.products-pagination__btn--active,
+.products-pagination__btn--active:hover:not(:disabled) {
+  border-color: #c4a05a;
+  background: #c4a05a;
+  color: #fff;
+}
+
+.products-pagination__btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+@media (max-width: 480px) {
+  .products-pagination__btn {
+    min-width: 38px;
+    height: 38px;
+  }
+}

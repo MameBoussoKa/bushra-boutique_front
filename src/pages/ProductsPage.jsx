@@ -79,6 +79,9 @@ export default function ProductsPage() {
   const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  // Catalogue local : affichage par pages numérotées
+  const [demoMode, setDemoMode] = useState(false);
+  const gridRef = useRef(null);
   const [mobileFilterOpen, setMobileFilterOpen] = useState(false);
 
   const searchParam = searchParams.get('search') || '';
@@ -142,12 +145,14 @@ export default function ProductsPage() {
           setProducts(prev => (isFirstPage ? fetched : [...prev, ...fetched]));
           setTotal(serverTotal);
           setPages(res.data?.pages || 1);
+          setDemoMode(false);
         } else if (isFirstPage) {
           // API sans résultat : on affiche le catalogue de secours (démo)
           const demo = filterDemoCatalog({ search: searchParam, category, minPrice, maxPrice, sortBy });
           setProducts(demo);
           setTotal(demo.length);
           setPages(1);
+          setDemoMode(true);
         }
       })
       .catch(() => {
@@ -156,6 +161,7 @@ export default function ProductsPage() {
         setProducts(demo);
         setTotal(demo.length);
         setPages(1);
+        setDemoMode(true);
       })
       .finally(() => {
         if (cancelled) return;
@@ -177,6 +183,7 @@ export default function ProductsPage() {
     const next = new URLSearchParams(searchParams);
     if (value) next.set(key, value);
     else next.delete(key);
+    next.delete('page'); // un filtre ou un tri qui change ramène à la page 1
     setPage(1);
     setSearchParams(next);
   }
@@ -193,6 +200,22 @@ export default function ProductsPage() {
     setSearchInput('');
     setSearchParams({});
   }
+
+  const PER_PAGE = 12; // 3 rangées de 4 (ordinateur), 4 de 3 (tablette), 6 de 2 (téléphone)
+  const pageCount = demoMode ? Math.max(1, Math.ceil(products.length / PER_PAGE)) : 1;
+  const viewPage = Math.min(Math.max(1, Number(searchParams.get('page')) || 1), pageCount);
+  const visibleProducts = demoMode
+    ? products.slice((viewPage - 1) * PER_PAGE, viewPage * PER_PAGE)
+    : products;
+  const goToPage = (n) => {
+    const target = Math.min(Math.max(1, n), pageCount);
+    const next = new URLSearchParams(searchParams);
+    if (target > 1) next.set('page', String(target));
+    else next.delete('page');
+    setSearchParams(next);
+    const top = (gridRef.current?.getBoundingClientRect().top ?? 0) + window.scrollY - 140;
+    window.scrollTo({ top, behavior: 'smooth' });
+  };
 
   const activeFiltersCount = [searchParam, category, minPrice, maxPrice, featured ? 'true' : '']
     .filter(Boolean).length;
@@ -365,13 +388,47 @@ export default function ProductsPage() {
             </div>
           ) : products.length > 0 ? (
             <>
-              <div className="products-grid">
-                {products.map(product => (
+              <div className="products-grid" ref={gridRef}>
+                {visibleProducts.map(product => (
                   <ProductCard key={product.id} product={product} />
                 ))}
               </div>
 
-              {page < pages && (
+              {demoMode && pageCount > 1 && (
+                <nav className="products-pagination" aria-label="Pages de la boutique">
+                  <button
+                    type="button"
+                    className="products-pagination__btn"
+                    onClick={() => goToPage(viewPage - 1)}
+                    disabled={viewPage === 1}
+                    aria-label="Page précédente"
+                  >
+                    Précédent
+                  </button>
+                  {Array.from({ length: pageCount }, (_, index) => index + 1).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      className={`products-pagination__btn${n === viewPage ? ' products-pagination__btn--active' : ''}`}
+                      onClick={() => goToPage(n)}
+                      aria-current={n === viewPage ? 'page' : undefined}
+                    >
+                      {n}
+                    </button>
+                  ))}
+                  <button
+                    type="button"
+                    className="products-pagination__btn"
+                    onClick={() => goToPage(viewPage + 1)}
+                    disabled={viewPage === pageCount}
+                    aria-label="Page suivante"
+                  >
+                    Suivant
+                  </button>
+                </nav>
+              )}
+
+              {!demoMode && page < pages && (
                 <div className="products-load-more">
                   <button
                     type="button"
