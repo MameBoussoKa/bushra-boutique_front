@@ -1,77 +1,77 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { MessageCircle, Phone, MapPin, CreditCard, Smartphone, ArrowRight } from 'lucide-react';
+import { ArrowUp, MessageCircle } from 'lucide-react';
+import { SHOP, whatsappLink } from '../utils/shop';
 import './Footer.css';
-import TransparentLogo from './TransparentLogo';
 
+function SocialSvg({ children }) {
+  return (
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      {children}
+    </svg>
+  );
+}
+
+/** Pied de page simple et centré : logo, coordonnées, réseaux sociaux. */
 export default function Footer() {
+  const [showTop, setShowTop] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setShowTop(window.scrollY > 600);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollToTop = () => {
+    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  };
+
   return (
     <footer className="footer">
-      <section className="footer-newsletter" aria-labelledby="footer-newsletter-title">
-        <p className="footer-newsletter__eyebrow">La maison Bushra</p>
-        <h2 id="footer-newsletter-title">Une nouvelle senteur<br />vous attend peut-être.</h2>
-        <p>Explorez les dernières pièces et collections de la boutique.</p>
-        <Link to="/produits">Découvrir les nouveautés <ArrowRight size={15} /></Link>
-      </section>
+      <div className="container footer__inner">
+        <Link to="/" className="footer__logo" aria-label="Bushra Machallah — Accueil">
+          <img src="/logo-transparent.png" alt="Bushra Machallah" width={104} height={100} loading="lazy" />
+        </Link>
 
-      <div className="footer__top">
-        <div className="container footer__grid">
-          <div className="footer__brand">
-            <Link to="/" className="footer__logo" aria-label="Bushra Machallah, accueil">
-              <TransparentLogo src="/logo.png" alt="Bushra Machallah" className="footer__logo-img" width={120} height={120} tolerance={60} />
-            </Link>
-            <p className="footer__desc">Encens, thiouraye, parfums et objets de senteur inspirés des gestes et des traditions du Sénégal.</p>
-            <a href="https://wa.me/221771234567" target="_blank" rel="noreferrer" aria-label="Contacter Bushra Machallah sur WhatsApp" className="footer__social"><MessageCircle size={18} /><span>WhatsApp</span></a>
-          </div>
+        <address className="footer__contact">
+          <span>Adresse : {SHOP.city}</span>
+          <span>Email : <a href={`mailto:${SHOP.email}`}>{SHOP.email}</a></span>
+          <span>Téléphone : <a href={`tel:${SHOP.phone}`}>{SHOP.phoneDisplay}</a></span>
+        </address>
 
-          <div className="footer__col">
-            <h3 className="footer__col-title">Service client</h3>
-            <ul className="footer__links">
-              <li><Link to="/commande/suivi">Suivre ma commande</Link></li>
-              <li><Link to="/contact">Nous contacter</Link></li>
-              <li><Link to="/commande">Passer commande</Link></li>
-              <li><Link to="/compte">Mon espace</Link></li>
-            </ul>
-          </div>
-
-          <div className="footer__col">
-            <h3 className="footer__col-title">La maison</h3>
-            <ul className="footer__links">
-              <li><Link to="/">Accueil</Link></li>
-              <li><Link to="/a-propos">Notre histoire</Link></li>
-              <li><Link to="/collections">Collections</Link></li>
-              <li><Link to="/contact">Contact</Link></li>
-            </ul>
-          </div>
-
-          <div className="footer__col">
-            <h3 className="footer__col-title">Nos univers</h3>
-            <ul className="footer__links">
-              <li><Link to="/produits?search=thiouraye">Thiouraye & encens</Link></li>
-              <li><Link to="/produits?search=encensoir">Mabkhara</Link></li>
-              <li><Link to="/produits?search=parfum">Parfums & brumes</Link></li>
-              <li><Link to="/produits?search=vétiver">Vétiver</Link></li>
-            </ul>
-          </div>
-
-          <div className="footer__col footer__contact-col">
-            <h3 className="footer__col-title">Retrouvez-nous</h3>
-            <ul className="footer__contact">
-              <li><Phone size={15} /><a href="tel:+221771234567">+221 77 123 45 67</a></li>
-              <li><MapPin size={15} /><span>Dakar, Sénégal</span></li>
-              <li><CreditCard size={15} /><span>Paiement à la livraison</span></li>
-              <li><Smartphone size={15} /><span>Wave · Orange Money</span></li>
-            </ul>
-          </div>
+        <div className="footer__socials">
+          <a href="https://facebook.com" target="_blank" rel="noreferrer" aria-label="Facebook">
+            <SocialSvg><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" /></SocialSvg>
+          </a>
+          <a href={SHOP.tiktok} target="_blank" rel="noreferrer" aria-label="TikTok">
+            <SocialSvg><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5" /></SocialSvg>
+          </a>
+          <a href={SHOP.instagram} target="_blank" rel="noreferrer" aria-label="Instagram">
+            <SocialSvg>
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </SocialSvg>
+          </a>
+          <a href={whatsappLink('Bonjour, j’ai une question.')} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <MessageCircle size={17} strokeWidth={2} />
+          </a>
         </div>
+
+        <p className="footer__copyright">© {new Date().getFullYear()} {SHOP.name}. Tous droits réservés.</p>
       </div>
 
-      <div className="footer__bottom">
-        <div className="container footer__bottom-inner">
-          <p>© {new Date().getFullYear()} Bushra Machallah · Tous droits réservés</p>
-          <Link to="/commande/suivi">Suivre ma commande <ArrowRight size={13} /></Link>
-        </div>
-      </div>
+      <button
+        type="button"
+        className={`footer__to-top${showTop ? ' footer__to-top--visible' : ''}`}
+        onClick={scrollToTop}
+        aria-label="Revenir en haut de la page"
+        tabIndex={showTop ? 0 : -1}
+      >
+        <ArrowUp size={20} strokeWidth={1.8} />
+      </button>
     </footer>
   );
 }

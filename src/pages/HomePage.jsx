@@ -1,304 +1,560 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Sparkles,
+  Star,
+  ZoomIn,
+} from 'lucide-react';
 import { api } from '../utils/api';
-import { ArrowLeft, ArrowRight, Leaf, PackageCheck, ShieldCheck, Sparkles, Truck } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
-import { demoCategories, demoProducts } from '../utils/demoData';
 import './HomePage.css';
+import './HomeRefresh.css';
 
-function useHorizontalRail(syncKey) {
-  const ref = useRef(null);
-  const [canPrevious, setCanPrevious] = useState(false);
-  const [canNext, setCanNext] = useState(false);
-  const [progress, setProgress] = useState(0);
+// Cercles des univers : chacun fait tourner ses propres photos (aucune photo partagée
+// entre deux cercles, donc jamais deux fois la même image à l'écran).
+const CATEGORY_CARDS = [
+  { name: 'Encensoirs', slug: 'encensoirs', images: ['/modele_argineL.jpg', '/modele_kenza.png'] },
+  { name: 'Thiouraye Royal', slug: 'thiouraye', images: ['/thiouray.jpg'], imgClass: 'home-category__image--jar-right' },
+  { name: 'Gowé Sénégalais', slug: 'gowe', images: ['/thiouray.jpg'], imgClass: 'home-category__image--jar-left' },
+  { name: 'Brumes & Sprays', slug: 'sprays', images: ['/sprays.png'] },
+  { name: 'Paniers & Vétiver', slug: 'maison', images: ['/panier_thiep.jpg'] },
+  { name: 'Coffrets Prestige', slug: 'coffrets', images: ['/modele_argines.jpg', '/Gemini_Generated_Image_ygukhoygukhoyguk.jpg'] },
+  { name: 'Artisanat d’Art', slug: 'artisanat', images: ['/modele_cockaine.jpg', '/modele_racky.jpg', '/te.jpg'] },
+  { name: 'Céramiques', slug: 'ceramiques', images: ['/model_arginePl.jpg', '/modele_arginne2.jpg', '/modele_olivia.jpg'] },
+  { name: 'Mabkharas Bois', slug: 'bois', images: ['/encensoir6.png'] },
+].map((category) => ({ ...category, link: `/produits?category=${category.slug}` }));
 
-  useEffect(() => {
-    const element = ref.current;
-    if (!element) return undefined;
-    const update = () => {
-      setCanPrevious(element.scrollLeft > 4);
-      setCanNext(element.scrollLeft + element.clientWidth < element.scrollWidth - 4);
-      const maxScroll = element.scrollWidth - element.clientWidth;
-      setProgress(maxScroll > 0 ? element.scrollLeft / maxScroll : 0);
-    };
-    update();
-    element.addEventListener('scroll', update, { passive: true });
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => {
-      element.removeEventListener('scroll', update);
-      observer.disconnect();
-    };
-  }, [syncKey]);
+// Onglets de la section produits (modèle)
+const PRODUCT_TABS = [
+  { id: 'nouveautes', label: 'Nouveautés' },
+  { id: 'meilleures-ventes', label: 'Meilleures ventes' },
+  { id: 'coups-de-coeur', label: 'Coups de cœur' },
+];
 
-  function move(direction) {
-    const element = ref.current;
-    if (!element) return;
-    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    element.scrollBy({ left: direction * Math.max(element.clientWidth * 0.78, 240), behavior: reduceMotion ? 'auto' : 'smooth' });
-  }
+// High-fidelity fallback catalog items (ensures 100% visual completion when backend is offline)
+const FALLBACK_BEST_SELLERS = [
+  {
+    id: 'fb-best-1',
+    name: 'Djiég bi',
+    category_name: 'Modele Djiég bi',
+    base_price: 25000,
+    // compare_price: 22000,
+    avg_rating: 5,
+    review_count: 28,
+    primary_image: '/encensoir5.png',
+    // is_featured: true,
+    // countdown: '363 : 18 : 14 : 25',
+  },
+  {
+    id: 'fb-best-2',
+    name: 'thiouraye',
+    category_name: 'Thiouraye',
+    base_price: 12000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 34,
+    primary_image: '/gowe-thiouray.png',
+    // is_featured: true,
+  },
+  {
+    id: 'fb-best-3',
+    name: ' Céramique',
+    category_name: 'Encensoirs',
+    base_price: 25000,
+    // compare_price: 32000,
+    avg_rating: 5,
+    review_count: 19,
+    primary_image: '/encensoir1.png',
+    // countdown: '363 : 18 : 14 : 25',
+  },
+  {
+    id: 'fb-best-4',
+    name: 'Brume Parfumée Nuage Secret',
+    category_name: 'Sprays',
+    base_price: 8500,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 42,
+    primary_image: '/sprays.png',
+  },
+  {
+    id: 'fb-best-5',
+    name: 'Ensencoirs en argile',
+    category_name: 'argile ',
+    base_price: 35000,
+    // compare_price: 45000,
+    avg_rating: 5,
+    review_count: 15,
+    primary_image: '/encensoir2.png',
+    // countdown: '363 : 18 : 14 : 25',
+  },
+];
 
-  return { ref, canPrevious, canNext, progress, move };
+const FALLBACK_NEW_LAUNCHES = [
+  {
+    id: 'fb-new-1',
+    name: 'Encensoir Sculpté Bois & Laiton',
+    category_name: 'Encensoirs',
+    base_price: 22000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 8,
+    primary_image: '/encensoir3.png',
+    is_new: true,
+  },
+  {
+    id: 'fb-new-2',
+    name: 'Gowé Supérieur Parfumé aux Épices',
+    category_name: 'Gowé',
+    base_price: 14000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 12,
+    primary_image: '/gowe-thiouray.png',
+    is_new: true,
+  },
+  {
+    id: 'fb-new-3',
+    name: 'Spray Ambiance Fleur de Coton',
+    category_name: 'Sprays',
+    base_price: 8500,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 9,
+    primary_image: '/sprays.png',
+    is_new: true,
+  },
+  {
+    id: 'fb-new-4',
+    name: 'Mabkhara Contemporaine Cuivre & Bois',
+    category_name: 'Encensoirs',
+    base_price: 28000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 14,
+    primary_image: '/encensoir4.png',
+    is_new: true,
+  },
+  {
+    id: 'fb-new-5',
+    name: 'Panier Vétiver Artisanal Tressé',
+    category_name: 'Maison',
+    base_price: 15000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 7,
+    primary_image: '/paniers-vetiver.png',
+    is_new: true,
+  },
+];
+
+const FALLBACK_FEATURES_ITEMS = [
+  {
+    id: 'fb-feat-1',
+    name: 'Encensoir Mabkhara Dôme Royal',
+    category_name: 'Encensoirs',
+    base_price: 29000,
+    compare_price: 35000,
+    avg_rating: 5,
+    review_count: 26,
+    primary_image: '/encensoir6.png',
+    is_featured: true,
+  },
+  {
+    id: 'fb-feat-2',
+    name: 'Thiouraye Traditionnel Souverain',
+    category_name: 'Thiouraye',
+    base_price: 13500,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 31,
+    primary_image: '/gowe-thiouray.png',
+    is_featured: true,
+  },
+  {
+    id: 'fb-feat-3',
+    name: 'Duo Brumes d’Intérieur Dakar & Almadies',
+    category_name: 'Sprays',
+    base_price: 16000,
+    compare_price: 19000,
+    avg_rating: 5,
+    review_count: 18,
+    primary_image: '/sprays.png',
+    is_featured: true,
+  },
+  {
+    id: 'fb-feat-4',
+    name: 'Encensoir Minimaliste Porcelaine & Or',
+    category_name: 'Encensoirs',
+    base_price: 21000,
+    compare_price: 0,
+    avg_rating: 5,
+    review_count: 15,
+    primary_image: '/encensoir5.png',
+    countdown: '363 : 18 : 14 : 25',
+    is_featured: true,
+  },
+  {
+    id: 'fb-feat-5',
+    name: 'Coffret Rituel Complet Bushra',
+    category_name: 'Coffrets',
+    base_price: 48000,
+    compare_price: 58000,
+    avg_rating: 5,
+    review_count: 22,
+    primary_image: '/encensoir2.png',
+    is_featured: true,
+  },
+];
+
+// « The best of the best » : uniquement des photos de produits, sans détails
+const BEST_OF_THE_BEST_IMAGES = [
+  { img: '/modele_rokhaya.jpg', alt: 'Mabkhara Rokhaya, coupe blanche et pied doré' },
+  { img: '/modele_olivia1 (1).jpg', alt: 'Encensoir Olivia en bois sculpté' },
+  { img: '/modele_diegbi.png', alt: 'Mabkhara Diég Bi en bois' },
+  { img: '/modele_marieme.jpg', alt: 'Encensoir Marieme cuivré' },
+  { img: '/modele_oumou.jpg', alt: 'Trio d’encensoirs Oumou roses' },
+  { img: '/IMG_5424.PNG', alt: 'Coquillage en céramique et son encens' },
+];
+
+const MARQUEE_WORDS = [
+  'Bushra Machallah',
+  'La révolution des encensoirs',
+  '100 % naturel',
+  'Fait main au Sénégal',
+  'Sans additif chimique',
+  'Longue tenue garantie',
+  'Encens & Thiouraye de prestige',
+  'Artisanat d’art ancestral',
+  'Qualité luxe certifiée',
+];
+
+function getProductList(response) {
+  if (Array.isArray(response?.data?.products)) return response.data.products;
+  if (Array.isArray(response?.data)) return response.data;
+  return [];
 }
 
-function RailArrows({ rail, label }) {
+function slugify(value = '') {
+  return value
+    .toString()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-');
+}
+
+/** Titre de section commun : sur-titre souligné, grand titre, phrase d'accroche. */
+function SectionHeading({ eyebrow, title, subtitle, id, light = false }) {
   return (
-    <div className="rail-arrows" aria-label={`Navigation ${label}`}>
-      <button type="button" onClick={() => rail.move(-1)} disabled={!rail.canPrevious} aria-label={`Faire défiler ${label} vers la gauche`}>
-        <ArrowLeft size={17} />
-      </button>
-      <button type="button" onClick={() => rail.move(1)} disabled={!rail.canNext} aria-label={`Faire défiler ${label} vers la droite`}>
-        <ArrowRight size={17} />
-      </button>
+    <header className={`home-heading${light ? ' home-heading--light' : ''}`} data-reveal>
+      {eyebrow && <span className="home-heading__eyebrow">{eyebrow}</span>}
+      <h2 className="home-heading__title" id={id}>{title}</h2>
+      {subtitle && <p className="home-heading__subtitle">{subtitle}</p>}
+    </header>
+  );
+}
+
+/** Apparition douce des éléments [data-reveal] quand ils entrent à l'écran. */
+function useReveal(deps = []) {
+  useEffect(() => {
+    const elements = document.querySelectorAll('.home-page [data-reveal]:not(.is-visible)');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('is-visible'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('is-visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+}
+
+/**
+ * Cercles des univers : défilement automatique en continu (pause au survol ou au toucher,
+ * balayage possible au doigt) et changement de photo produit toutes les 4,5 s.
+ */
+function CategoryCarousel({ categories }) {
+  const trackRef = useRef(null);
+  const pausedRef = useRef(false);
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reduceMotion) return undefined;
+    const rotation = setInterval(() => setTick((value) => value + 1), 4500);
+
+    let frame;
+    let last = performance.now();
+    const step = (now) => {
+      const track = trackRef.current;
+      const elapsed = now - last;
+      last = now;
+      if (track && !pausedRef.current) {
+        track.scrollLeft += elapsed * 0.035;
+        const half = track.scrollWidth / 2;
+        if (track.scrollLeft >= half) track.scrollLeft -= half;
+      }
+      frame = requestAnimationFrame(step);
+    };
+    frame = requestAnimationFrame(step);
+    return () => {
+      clearInterval(rotation);
+      cancelAnimationFrame(frame);
+    };
+  }, []);
+
+  const pause = () => { pausedRef.current = true; };
+  const resume = () => { pausedRef.current = false; };
+
+  // La liste est doublée pour un défilement sans fin ; la copie est masquée aux lecteurs d'écran
+  const loop = [...categories, ...categories];
+
+  return (
+    <div
+      className="home-carousel"
+      ref={trackRef}
+      onMouseEnter={pause}
+      onMouseLeave={resume}
+      onTouchStart={pause}
+      onTouchEnd={() => setTimeout(resume, 2500)}
+      onFocus={pause}
+      onBlur={resume}
+    >
+      <div className="home-carousel__track">
+        {loop.map((category, index) => {
+          const isCopy = index >= categories.length;
+          const current = (tick + index) % category.images.length;
+          return (
+            <Link
+              to={category.link}
+              key={`${category.slug}-${index}`}
+              className={`home-category home-category--${category.slug}`}
+              aria-hidden={isCopy || undefined}
+              tabIndex={isCopy ? -1 : undefined}
+            >
+              <span className="home-category__image-wrap">
+                {category.images.map((img, imgIndex) => (
+                  <img
+                    key={img}
+                    src={img}
+                    alt=""
+                    loading="lazy"
+                    className={`home-category__image ${category.imgClass ?? ''} ${imgIndex === current ? 'is-current' : ''}`}
+                  />
+                ))}
+              </span>
+              <span className="home-category__name">{category.name}</span>
+            </Link>
+          );
+        })}
+      </div>
     </div>
   );
 }
 
-function categoryImage(name = '') {
-  const value = name.toLowerCase();
-  if (value.includes('encensoir') || value.includes('mabkhara') || value.includes('bois')) return '/encensoir1.png';
-  if (value.includes('thiouraye') || value.includes('encens') || value.includes('bakhour') || value.includes('gow')) return '/gowe-thiouray.png';
-  if (value.includes('parfum') || value.includes('spray') || value.includes('huile')) return '/sprays.png';
-  if (value.includes('cadeau') || value.includes('coffret')) return '/encensoir4.png';
-  return '/paniers-vetiver.png';
-}
-
-function ProductCarousel({ products, loading, title, label, id }) {
-  const rail = useHorizontalRail(`${loading}-${products.length}`);
-  return (
-    <section className="home-collection" aria-labelledby={`${id}-title`}>
-      <div className="home-section-heading">
-        <div>
-          {label && <p className="home-eyebrow">{label}</p>}
-          <h2 id={`${id}-title`}>{title}</h2>
-        </div>
-        <RailArrows rail={rail} label={title.toLowerCase()} />
-      </div>
-      {loading ? (
-        <div className="home-product-rail home-product-rail--loading" aria-label="Chargement des produits">
-          {Array.from({ length: 5 }, (_, index) => <div className="home-product-skeleton" key={index}><div /><span /><span /></div>)}
-        </div>
-      ) : products.length ? (
-        <div className="home-product-rail" ref={rail.ref} tabIndex="0" aria-label={title}>
-          {products.map(product => <div className="home-product-rail__item" key={product.id}><ProductCard product={product} /></div>)}
-        </div>
-      ) : (
-        <div className="home-rail-empty">
-          <p>Les produits de cette sélection seront bientôt disponibles.</p>
-        </div>
-      )}
-      <div className="rail-progress" aria-hidden="true"><span style={{ transform: `translateX(${rail.progress * 150}%)` }} /></div>
-    </section>
-  );
-}
-
 export default function HomePage() {
-  const [products, setProducts] = useState([]);
+  const [featuredProducts, setFeaturedProducts] = useState([]);
+  const [newProducts, setNewProducts] = useState([]);
   const [categories, setCategories] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [activeTab, setActiveTab] = useState('new');
-
-  const availableProducts = products.length ? products : demoProducts;
-  const hasRatings = availableProducts.some(product => Number(product.avg_rating) > 0);
-  const hasFeatured = availableProducts.some(product => product.is_featured);
-  const availableCategories = categories.length
-    ? categories.slice(0, 7).map(item => ({ ...item, image: categoryImage(item.name), to: `/produits?category=${encodeURIComponent(item.id)}` }))
-    : demoCategories.map(item => ({ ...item, image: categoryImage(item.name), to: `/produits?category=${encodeURIComponent(item.id)}` }));
-  const categoryRail = useHorizontalRail(availableCategories.length);
+  const [activeTab, setActiveTab] = useState(PRODUCT_TABS[0].id);
 
   useEffect(() => {
-    let active = true;
-    Promise.allSettled([api.getProducts({ limit: 12 }), api.getCategories()]).then(([productResult, categoryResult]) => {
-      if (!active) return;
-      if (productResult.status === 'fulfilled') {
-        const rows = productResult.value.data?.products || productResult.value.data || [];
-        setProducts(Array.isArray(rows) && rows.length ? rows : demoProducts);
-      } else {
-        setProducts(demoProducts);
-      }
-      if (categoryResult.status === 'fulfilled') {
-        const rows = categoryResult.value.data?.categories || categoryResult.value.data || [];
-        setCategories(Array.isArray(rows) && rows.length ? rows : demoCategories);
-      } else {
-        setCategories(demoCategories);
-      }
-      setLoading(false);
+    let isCurrent = true;
+
+    Promise.allSettled([
+      api.getProducts({ featured: true, limit: 12 }),
+      api.getProducts({ limit: 12 }),
+      api.getCategories(),
+    ]).then(([featuredResult, newResult, categoriesResult]) => {
+      if (!isCurrent) return;
+      const featured = featuredResult.status === 'fulfilled' ? getProductList(featuredResult.value) : [];
+      const latest = newResult.status === 'fulfilled' ? getProductList(newResult.value) : [];
+      const categoryList = categoriesResult.status === 'fulfilled' ? categoriesResult.value?.data : [];
+      setFeaturedProducts(featured);
+      setNewProducts(latest);
+      setCategories(Array.isArray(categoryList) ? categoryList : []);
     });
-    return () => { active = false; };
+
+    return () => {
+      isCurrent = false;
+    };
   }, []);
 
-  useEffect(() => {
-    if (!loading && ((activeTab === 'rating' && !hasRatings) || (activeTab === 'featured' && !hasFeatured))) {
-      setActiveTab('new');
-    }
-  }, [activeTab, hasFeatured, hasRatings, loading]);
+  // Lien boutique d'un univers (identifiant réel de la catégorie quand elle existe)
+  const categoryCards = CATEGORY_CARDS.map((category) => {
+    const match = categories.find((item) => (
+      item.slug === category.slug || slugify(item.name) === slugify(category.name)
+    ));
+    return match?.id ? { ...category, link: `/produits?category=${encodeURIComponent(match.id)}` } : category;
+  });
 
+  // Produits de l'onglet actif : catalogue en ligne, sinon catalogue de démonstration.
+  // Une seule fois chaque photo dans un même onglet.
   const tabProducts = useMemo(() => {
-    if (activeTab === 'rating') {
-      const rated = availableProducts.filter(product => Number(product.avg_rating) > 0).sort((a, b) => Number(b.avg_rating) - Number(a.avg_rating));
-      return rated;
-    }
-    if (activeTab === 'featured') {
-      const featured = availableProducts.filter(product => product.is_featured);
-      return featured;
-    }
-    return availableProducts;
-  }, [activeTab, availableProducts]);
+    const lists = {
+      nouveautes: newProducts.length ? newProducts : FALLBACK_NEW_LAUNCHES,
+      'meilleures-ventes': featuredProducts.length ? featuredProducts : FALLBACK_BEST_SELLERS,
+      'coups-de-coeur': [...newProducts, ...featuredProducts].length >= 5
+        ? [...featuredProducts, ...newProducts].reverse()
+        : FALLBACK_FEATURES_ITEMS,
+    };
+    const seenIds = new Set();
+    const seenImages = new Set();
+    return (lists[activeTab] ?? []).filter((product) => {
+      const image = product.images?.[0]?.url || product.primary_image || product.image_url || product.id;
+      if (seenIds.has(product.id) || seenImages.has(image)) return false;
+      seenIds.add(product.id);
+      seenImages.add(image);
+      return true;
+    }).slice(0, 10);
+  }, [activeTab, featuredProducts, newProducts]);
 
-  const bestProducts = useMemo(() => {
-    const rated = availableProducts.filter(product => Number(product.avg_rating) > 0).sort((a, b) => Number(b.avg_rating) - Number(a.avg_rating));
-    return (rated.length ? rated : availableProducts).slice(0, 8);
-  }, [availableProducts]);
-
-  const tabs = [
-    { id: 'new', label: 'À découvrir' },
-    { id: 'rating', label: 'Les mieux notés' },
-    { id: 'featured', label: 'En vedette' },
-  ];
+  useReveal([activeTab, tabProducts.length]);
 
   return (
-    <main className="home">
-      <section className="home-hero" aria-labelledby="home-hero-title">
-        <div className="home-hero__image" aria-hidden="true" />
-        <div className="home-hero__shade" aria-hidden="true" />
-        <div className="home-hero__content">
-          <p className="home-hero__eyebrow">Bushra Machallah · Dakar</p>
-          <h1 id="home-hero-title">L’âme du Sénégal,<br /><em>au creux des senteurs</em></h1>
-          <p>Encens, thiouraye et objets parfumés pour faire de chaque maison un lieu à part.</p>
-          <Link to="/produits" className="home-hero__button">Explorer la boutique <ArrowRight size={15} /></Link>
+    <main className="home-page">
+      {/* 1. BANNIÈRE D'ACCUEIL */}
+      <section className="home-hero" aria-labelledby="home-title">
+        <div className="home-hero__photo" aria-hidden="true">
+          <img src="/encensoir-hero.png" alt="" />
         </div>
-        <a className="home-hero__scroll" href="#univers" aria-label="Découvrir nos univers"><span /></a>
-      </section>
-
-      <section className="home-categories" id="univers" aria-label="Découvrir nos univers">
-        <div className="home-categories__head">
-          <p className="home-eyebrow">Choisissez votre univers</p>
-          <RailArrows rail={categoryRail} label="les univers" />
-        </div>
-        <div className="home-category-rail" ref={categoryRail.ref} tabIndex="0" aria-label="Défiler dans les univers Bushra">
-          {availableCategories.map(category => (
-            <Link className="home-category" to={category.to} key={category.id}>
-              <span className="home-category__image"><img src={category.image} alt="" loading="lazy" /></span>
-              <span>{category.name}</span>
-            </Link>
-          ))}
-        </div>
-        <div className="rail-progress" aria-hidden="true"><span style={{ transform: `translateX(${categoryRail.progress * 150}%)` }} /></div>
-      </section>
-
-      <section className="home-shop-section" aria-labelledby="shop-tabs-title">
-        <div className="home-tab-row" role="group" aria-label="Sélections de produits">
-          {tabs.map(tab => (
-            <button type="button" id={`tab-${tab.id}`} aria-pressed={activeTab === tab.id} className={activeTab === tab.id ? 'is-active' : ''} key={tab.id} disabled={!loading && ((tab.id === 'rating' && !hasRatings) || (tab.id === 'featured' && !hasFeatured))} onClick={() => setActiveTab(tab.id)}>{tab.label}</button>
-          ))}
-        </div>
-        <div className="home-tab-panel" id="home-tab-panel" aria-labelledby={`tab-${activeTab}`} aria-live="polite" key={activeTab}>
-          <ProductCarousel
-            id="shop-tabs"
-            title={activeTab === 'new' ? 'Une sélection de senteurs' : activeTab === 'rating' ? 'Les mieux notés' : 'En vedette'}
-            products={tabProducts.slice(0, 10)}
-            loading={loading}
-          />
-        </div>
-        <Link to="/produits" className="home-view-all">Voir toute la boutique <ArrowRight size={15} /></Link>
-      </section>
-
-      <section className="home-promo-categories" aria-label="Nos collections">
-        <Link to="/produits?search=thiouraye" className="home-promo-tile">
-          <img src="/gowe-thiouray.png" alt="Thiouraye Bushra" loading="lazy" />
-          <span className="home-promo-tile__caption"><small>Nos collections</small><strong>Thiouraye & bakhour</strong><ArrowRight size={16} /></span>
-        </Link>
-        <Link to="/produits?search=encensoir" className="home-promo-tile">
-          <img src="/Image collée.png" alt="L’univers des encensoirs Bushra" loading="lazy" />
-          <span className="home-promo-tile__caption"><small>Le geste parfumé</small><strong>Mabkhara & encensoirs</strong><ArrowRight size={16} /></span>
-        </Link>
-      </section>
-
-      <div className="home-best-section">
-        <ProductCarousel id="best-of" title="Sélection Bushra" label="Une sélection à découvrir" products={bestProducts} loading={loading} />
-      </div>
-
-      <div className="home-service-marquee" aria-label="Services Bushra">
-        <div className="home-service-marquee__track">
-          {Array.from({ length: 2 }, (_, repeat) => (
-            <span className="home-service-marquee__set" key={repeat} aria-hidden={repeat === 1}>
-              <span>Livraison offerte dès 25 000 FCFA</span><Sparkles size={16} />
-              <span>Paiement à la livraison</span><Sparkles size={16} />
-              <span>Wave · Orange Money</span><Sparkles size={16} />
-              <span>Suivi de commande en ligne</span><Sparkles size={16} />
-            </span>
-          ))}
-        </div>
-      </div>
-
-      <section className="home-signature">
-        <div className="home-signature__photo">
-          <img src="/bacground-image.png" alt="L’univers Bushra Machallah à Dakar" loading="lazy" />
-          <span className="home-signature__stamp">Bushra<br />Machallah</span>
-        </div>
-        <div className="home-signature__copy">
-          <p className="home-eyebrow">L’univers Bushra</p>
-          <h2>Le parfum d’un geste,<br /><em>la mémoire d’une maison.</em></h2>
-          <p>Du thiouraye aux encensoirs, chaque pièce accompagne les moments de partage et les rituels du quotidien. Une invitation à faire entrer les senteurs du Sénégal chez vous.</p>
-          <Link to="/a-propos" className="home-text-link">Découvrir notre histoire <ArrowRight size={15} /></Link>
-          <div className="home-signature__mini-products">
-            {[
-              { img: '/sprays.png', name: 'Parfums', to: '/produits?search=parfum' },
-              { img: '/encensoir5.png', name: 'Mabkhara', to: '/produits?search=encensoir' },
-              { img: '/paniers-vetiver.png', name: 'Vétiver', to: '/produits?search=vétiver' },
-            ].map(item => <Link to={item.to} key={item.name}><img src={item.img} alt="" loading="lazy" /><span>{item.name}</span></Link>)}
+        <div className="home-hero__veil" aria-hidden="true" />
+        <div className="container home-hero__container">
+          <div className="home-hero__copy home-hero__copy--animated">
+            <h1 className="home-hero__title home-hero__title--welcome" id="home-title">
+              <span>Bienvenue chez Bushra Machallah</span>
+              <span>La révolution des encensoirs</span>
+            </h1>
+            <div className="home-hero__actions">
+              <Link to="/produits" className="home-gold-button">
+                Voir la boutique
+              </Link>
+            </div>
           </div>
         </div>
       </section>
 
-      <section className="home-ritual-banner">
-        <img src="/Image collée.png" alt="" loading="lazy" />
-        <div className="home-ritual-banner__overlay" />
-        <div className="home-ritual-banner__copy">
-          <p className="home-eyebrow">Un rituel Bushra</p>
-          <h2>Une maison se raconte<br />aussi par son parfum.</h2>
-          <Link to="/collections" className="home-hero__button">Trouver votre senteur <ArrowRight size={15} /></Link>
+      {/* 2. NOS UNIVERS — cercles posés sur le bas de la bannière (modèle) */}
+      <section className="home-universes home-universes--overlap" aria-label="Nos univers de senteurs">
+        <CategoryCarousel categories={categoryCards} />
+        <span className="home-universes__dash" aria-hidden="true" />
+      </section>
+
+      {/* 3. PRODUITS — onglets du modèle */}
+      <section className="home-catalog home-catalog--tabs" aria-label="Nos sélections de produits">
+        <div className="container">
+          <div className="home-tabs" role="tablist" aria-label="Sélections de produits">
+            {PRODUCT_TABS.map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={activeTab === tab.id}
+                className={`home-tab${activeTab === tab.id ? ' home-tab--active' : ''}`}
+                onClick={() => setActiveTab(tab.id)}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+
+          <div className="home-catalog__grid home-catalog__grid--five" role="tabpanel" key={activeTab}>
+            {tabProducts.map((product, index) => (
+              <div className="home-catalog__item" style={{ '--stagger': `${index * 70}ms` }} key={product.id}>
+                <ProductCard product={product} />
+              </div>
+            ))}
+          </div>
+
+          <div className="home-catalog__foot">
+            <Link to="/produits" className="home-outline-button">
+              Voir toute la boutique <ArrowRight size={15} />
+            </Link>
+          </div>
         </div>
       </section>
 
-      <section className="home-gallery" aria-labelledby="home-gallery-title">
-        <div className="home-section-heading home-section-heading--center">
-          <div><p className="home-eyebrow">Dakar · Sénégal</p><h2 id="home-gallery-title">Dans l’univers Bushra</h2></div>
+      {/* 4. LA MAISON BUSHRA — qui sommes-nous (photo à gauche, texte et photo à droite) */}
+      <section className="home-about" aria-labelledby="home-about-title">
+        <div className="home-about__media" data-reveal>
+          <img src="/maison-bushra-dame.jpg" alt="Une cliente de la maison Bushra en robe blanche, encensoir en argent à la main" loading="lazy" />
         </div>
-        <div className="home-gallery__rail">
-          {[
-            { img: '/gowe-thiouray.png', alt: 'Thiouraye Bushra', to: '/produits?search=thiouraye' },
-            { img: '/encensoir2.png', alt: 'Encensoir doré', to: '/produits?search=encensoir' },
-            { img: '/sprays.png', alt: 'Parfums en spray', to: '/produits?search=parfum' },
-            { img: '/encensoir6.png', alt: 'Mabkhara artisanale', to: '/produits?search=mabkhara' },
-            { img: '/paniers-vetiver.png', alt: 'Vétiver naturel', to: '/produits?search=vétiver' },
-          ].map(image => <Link key={image.img} to={image.to}><img src={image.img} alt={image.alt} loading="lazy" /></Link>)}
+        <div className="home-about__body">
+          <div className="home-about__text" data-reveal>
+            <span className="home-about__eyebrow">Qui sommes-nous ?</span>
+            <h2 className="home-about__title" id="home-about-title">Bushra Machallah</h2>
+            <p className="home-about__desc">
+              Spécialisée dans l’art des senteurs sénégalaises, Bushra Machallah révolutionne l’encensoir en alliant
+              tradition et modernité. Encensoirs artisanaux, thiouraye, gowé et brumes d’intérieur : chaque création
+              est pensée pour sublimer votre maison.
+            </p>
+            <Link to="/a-propos" className="home-gold-button home-about__cta">Voir plus</Link>
+          </div>
+          <div className="home-about__photo" data-reveal style={{ '--stagger': '120ms' }}>
+            <img src="/maison-bushra-encensoirs.jpg" alt="Deux encensoirs en céramique Bushra Machallah sur pieds en métal" loading="lazy" />
+          </div>
         </div>
       </section>
 
-      <section className="home-stories" aria-labelledby="home-stories-title">
-        <div className="home-section-heading home-section-heading--center">
-          <div><p className="home-eyebrow">Notes de la maison</p><h2 id="home-stories-title">Les rituels Bushra</h2></div>
-        </div>
-        <div className="home-stories__grid">
-          {[
-            { image: '/gowe-thiouray.png', title: 'Le thiouraye, un parfum de partage', text: 'Une senteur qui accompagne les moments précieux de la maison.', to: '/produits?search=thiouraye' },
-            { image: '/encensoir1.png', title: 'Choisir son encensoir', text: 'Trouver la pièce qui s’accorde à votre rituel et à votre intérieur.', to: '/produits?search=encensoir' },
-            { image: '/sprays.png', title: 'Une touche parfumée au quotidien', text: 'Quelques gestes simples pour accueillir les senteurs chez soi.', to: '/collections' },
-          ].map(story => (
-            <article className="home-story-card" key={story.title}>
-              <Link to={story.to} className="home-story-card__image"><img src={story.image} alt="" loading="lazy" /></Link>
-              <div className="home-story-card__copy"><p className="home-eyebrow">Journal Bushra</p><h3>{story.title}</h3><p>{story.text}</p><Link to={story.to}>Lire la suite <ArrowRight size={14} /></Link></div>
-            </article>
+      {/* 5. BANDE DÉFILANTE */}
+      <section className="home-marquee" aria-hidden="true">
+        <div className="home-marquee__track">
+          {[0, 1].map((group) => (
+            <div className="home-marquee__group" key={group}>
+              {MARQUEE_WORDS.map((word) => (
+                <span className="home-marquee__item" key={`${group}-${word}`}>
+                  <Sparkles size={13} strokeWidth={1.6} />
+                  {word}
+                </span>
+              ))}
+            </div>
           ))}
         </div>
       </section>
 
-      <section className="home-trust-strip" aria-label="Services et informations">
-        <div><Truck size={26} /><h3>Livraison</h3><p>Offerte dès 25 000 FCFA</p></div>
-        <div><PackageCheck size={26} /><h3>Paiement simple</h3><p>À la livraison, Wave ou Orange Money</p></div>
-        <div><ShieldCheck size={26} /><h3>Commande suivie</h3><p>Retrouvez les étapes de votre livraison</p><Link to="/commande/suivi">Suivre ma commande</Link></div>
-        <div><Leaf size={26} /><h3>Maison sénégalaise</h3><p>Des senteurs inspirées d’ici</p></div>
+      {/* 6. LE MEILLEUR DE BUSHRA — bandeau clair puis rangée de photos (modèle) */}
+      <section className="home-best" aria-labelledby="home-best-title">
+        <div className="home-best__band">
+          <div className="container">
+            <div className="home-best__stars" aria-hidden="true">
+              {[0, 1, 2, 3, 4].map((star) => (
+                <Star key={star} size={15} fill="currentColor" stroke="none" />
+              ))}
+            </div>
+            <SectionHeading
+              id="home-best-title"
+              eyebrow="Sélection d’exception"
+              title="Le meilleur de Bushra"
+              subtitle="La quintessence de nos créations artisanales"
+            />
+          </div>
+        </div>
+        <div className="container">
+          <div className="home-best__strip">
+            {BEST_OF_THE_BEST_IMAGES.map((item, index) => (
+              <Link
+                to="/produits"
+                key={item.img}
+                className="home-best__tile"
+                aria-label={item.alt}
+                data-reveal
+                style={{ '--stagger': `${index * 80}ms` }}
+              >
+                <img src={item.img} alt={item.alt} loading="lazy" />
+                <span className="home-best__zoom" aria-hidden="true"><ZoomIn size={22} strokeWidth={1.5} /></span>
+              </Link>
+            ))}
+          </div>
+        </div>
       </section>
     </main>
   );

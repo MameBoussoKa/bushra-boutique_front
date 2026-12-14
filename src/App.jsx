@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter, Routes, Route, Link } from 'react-router-dom';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import { CartProvider } from './context/CartContext';
 import { AuthProvider } from './context/AuthContext';
 import Navbar from './components/Navbar';
@@ -18,9 +18,10 @@ import {
 } from './pages/SimplePages';
 import AccountPage from './pages/AccountPage';
 import { AdminLayout, AdminLoginPage } from './pages/AdminPage';
-import { Flame } from 'lucide-react';
 
 import CartDrawer from './components/CartDrawer';
+import PageBanner from './components/PageBanner';
+import FavoritesPage from './pages/FavoritesPage';
 
 /* ── Public layout (with navbar + cart drawer + footer) ─────── */
 function PublicLayout({ children }) {
@@ -47,7 +48,7 @@ export default function App() {
               element={<AdminLayout />}
             />
 
-            {/* Public routes */}
+            {/* Public routes */}  
             <Route
               path="/*"
               element={
@@ -64,6 +65,7 @@ export default function App() {
                     <Route path="/a-propos" element={<AboutPage />} />
                     <Route path="/contact" element={<ContactPage />} />
                     <Route path="/compte" element={<AccountPage />} />
+                    <Route path="/favoris" element={<FavoritesPage />} />
                     {/* Fallback */}
                     <Route path="*" element={<NotFound />} />
                   </Routes>
@@ -79,11 +81,16 @@ export default function App() {
 
 function NotFound() {
   return (
-    <div className="not-found">
-      <div className="not-found__icon"><Flame size={64} strokeWidth={1.5} color="var(--color-amber)" /></div>
-      <h1 className="not-found__title">404</h1>
-      <p className="not-found__desc">Cette page n'existe pas ou a été déplacée.</p>
-      <Link to="/" className="btn btn--primary">Retour à l'accueil</Link>
+    <div className="simple-page">
+      <PageBanner
+        image="/encensoir-hero.png"
+        position="center 40%"
+        eyebrow="Erreur 404"
+        title="Page introuvable"
+        slogan="Cette page s’est envolée comme une volute d’encens"
+      >
+        <a href="/" className="btn btn--outline page-banner__btn">Retour à l'accueil</a>
+      </PageBanner>
     </div>
   );
 }

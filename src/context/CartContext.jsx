@@ -52,25 +52,23 @@ export function CartProvider({ children }) {
   const [state, baseDispatch] = useReducer(cartReducer, { items: [] }, (initial) => {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
-      return stored ? JSON.parse(stored) : initial;
+      const parsed = stored ? JSON.parse(stored) : null;
+      // Panier enregistré illisible ou d'un ancien format : on repart d'un panier vide
+      return parsed && Array.isArray(parsed.items) ? parsed : initial;
     } catch {
       return initial;
     }
   });
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch {
-      // The in-memory cart remains usable when browser storage is unavailable.
-    }
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
   }, [state]);
 
   const dispatch = (action) => {
     baseDispatch(action);
     if (action.type === 'ADD_ITEM') {
+      // Ajout discret : le panier ne s'ouvre pas, on le consulte depuis l'icône panier
       setLastAddedItem(action.item);
-      setIsDrawerOpen(true);
     }
   };
 
