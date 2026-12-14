@@ -233,38 +233,6 @@ export default function ProductsPage() {
           ? 'Les dernières créations sorties de nos ateliers'
           : 'Toutes nos senteurs, façonnées pour sublimer votre intérieur'}
       />
-      <div className="products-page__hero products-page__hero--compact">
-        <div className="container products-page__hero-inner">
-
-          {/* Quick search input */}
-          <div className="products-page__search-wrap">
-            <Search size={18} className="products-page__search-icon" />
-            <input
-              type="text"
-              placeholder="Rechercher par nom, senteur ou modèle..."
-              value={searchInput}
-              onChange={handleSearchChange}
-              className="products-page__search-input"
-              aria-label="Rechercher un produit"
-            />
-            {searchInput && (
-              <button
-                type="button"
-                onClick={() => {
-                  clearTimeout(searchTimer.current);
-                  setSearchInput('');
-                  updateParam('search', '');
-                }}
-                className="products-page__search-clear"
-                aria-label="Effacer la recherche"
-              >
-                <X size={16} />
-              </button>
-            )}
-          </div>
-        </div>
-      </div>
-
       <div className="container products-page__body">
         {/* Category chips bar */}
         <div className="products-chips-bar">
