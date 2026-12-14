@@ -486,7 +486,7 @@ export default function HomePage() {
       {/* 4. LA MAISON BUSHRA — qui sommes-nous (photo à gauche, texte et photo à droite) */}
       <section className="home-about" aria-labelledby="home-about-title">
         <div className="home-about__media" data-reveal>
-          <img src="/images/produits/bushra-22.jpg" alt="Supports d’encensoir en spirale, coupes or, noire et argent" loading="lazy" />
+          <img src="/images/maison-bushra-dame-hd.jpg" alt="Une cliente Bushra en robe de dentelle blanche près d’un encensoir sur support en spirale" loading="lazy" />
         </div>
         <div className="home-about__body">
           <div className="home-about__text" data-reveal>

@@ -845,3 +845,8 @@
 .home-carousel .home-category .home-category__image {
   transform: none;
 }
+
+/* Qui sommes-nous : photo de la dame en blanc, cadrée sur elle et le support */
+.home-page .home-about__media img {
+  object-position: 54% center;
+}
