@@ -151,3 +151,57 @@
     min-height: clamp(400px, 60svh, 500px);
   }
 }
+
+/* =====================================================
+   Bannière claire (Boutique) : photo studio à droite, texte foncé à gauche
+   ===================================================== */
+.page-banner--light {
+  background: #f1f1f1;
+  text-align: left;
+}
+
+.page-banner--light .page-banner__veil {
+  background: linear-gradient(90deg, rgba(250, 248, 244, 0.55) 0%, rgba(250, 248, 244, 0.25) 40%, rgba(250, 248, 244, 0) 60%);
+}
+
+.page-banner--light .page-banner__content {
+  align-items: flex-start;
+}
+
+.page-banner--light .page-banner__content > * {
+  max-width: min(560px, 48%);
+}
+
+.page-banner--light .page-banner__eyebrow {
+  color: #8f6f32;
+}
+
+.page-banner--light .page-banner__title {
+  color: #2a1d10;
+  text-shadow: none;
+}
+
+.page-banner--light .page-banner__slogan {
+  color: #5a4630;
+  text-shadow: none;
+}
+
+@media (max-width: 768px) {
+  .page-banner--light {
+    align-items: flex-end;
+    text-align: center;
+  }
+  .page-banner--light .page-banner__image {
+    object-position: 82% top !important;
+  }
+  .page-banner--light .page-banner__veil {
+    background: linear-gradient(180deg, rgba(250, 248, 244, 0) 35%, rgba(250, 248, 244, 0.85) 72%, rgba(250, 248, 244, 0.95) 100%);
+  }
+  .page-banner--light .page-banner__content {
+    align-items: center;
+    padding-bottom: 2rem;
+  }
+  .page-banner--light .page-banner__content > * {
+    max-width: 100%;
+  }
+}
