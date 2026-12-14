@@ -190,7 +190,6 @@ export function AboutPage() {
         image="/images/banniere-a-propos.jpg"
         position="center 56%"
         className="page-banner--photo"
-        eyebrow="Notre histoire"
         title="À propos de Bushra"
         slogan="La révolution des encensoirs, née de l’art des senteurs sénégalaises"
       />

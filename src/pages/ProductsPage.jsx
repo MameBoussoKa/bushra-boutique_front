@@ -227,7 +227,7 @@ export default function ProductsPage() {
         image={isNewest ? '/modele_kenza2.jpg' : '/images/banniere-boutique.jpg'}
         position={isNewest ? 'center 60%' : 'center 16%'}
         className={isNewest ? '' : 'page-banner--photo'}
-        eyebrow={isNewest ? 'Tout juste arrivés' : 'Boutique officielle Bushra'}
+        eyebrow={isNewest ? 'Tout juste arrivés' : undefined}
         title={searchParam ? `Recherche : « ${searchParam} »` : isNewest ? 'Nouveautés' : 'La Boutique'}
         slogan={isNewest
           ? 'Les dernières créations sorties de nos ateliers'
