@@ -224,8 +224,8 @@ export default function ProductsPage() {
     <div className="products-page">
       {/* Page Header */}
       <PageBanner
-        image={isNewest ? '/modele_kenza2.jpg' : '/images/banniere-boutique.jpg'}
-        position={isNewest ? 'center 60%' : 'center 16%'}
+        image={isNewest ? '/modele_kenza2.jpg' : '/images/banniere-a-propos.jpg'}
+        position={isNewest ? 'center 60%' : 'center 56%'}
         className={isNewest ? '' : 'page-banner--photo'}
         eyebrow={isNewest ? 'Tout juste arrivés' : undefined}
         title={searchParam ? `Recherche : « ${searchParam} »` : isNewest ? 'Nouveautés' : 'La Boutique'}

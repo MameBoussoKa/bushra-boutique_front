@@ -187,8 +187,8 @@ export function AboutPage() {
   return (
     <div className="simple-page">
       <PageBanner
-        image="/images/banniere-a-propos.jpg"
-        position="center 56%"
+        image="/images/banniere-boutique.jpg"
+        position="center 16%"
         className="page-banner--photo"
         title="À propos de Bushra"
         slogan="La révolution des encensoirs, née de l’art des senteurs sénégalaises"
