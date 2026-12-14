@@ -975,3 +975,48 @@
 .home-hero .home-hero__title--intro .home-hero__welcome {
   color: #ffffff;
 }
+
+/* =====================================================
+   Animation d'entrée plus lente + bouton transparent dans la bannière
+   ===================================================== */
+.home-hero .home-hero__title--intro .home-hero__letter {
+  animation-duration: 1.2s;
+  animation-delay: calc(0.5s + var(--letter) * 0.1s);
+}
+
+.home-hero .home-hero__title--intro .home-hero__rule {
+  animation-duration: 1.4s;
+  animation-delay: 3.7s;
+}
+
+.home-hero .home-hero__title--intro .home-hero__slogan {
+  animation-duration: 1.8s;
+  animation-delay: 4.1s;
+}
+
+.home-hero__copy--animated:has(.home-hero__title--intro) > .home-hero__actions {
+  animation-duration: 1.4s;
+  animation-delay: 5.2s;
+}
+
+.home-hero .home-gold-button {
+  border: 1px solid #c4a05a;
+  background: transparent;
+  color: #ffffff;
+  backdrop-filter: blur(2px);
+}
+
+.home-hero .home-gold-button:hover,
+.home-hero .home-gold-button:focus-visible {
+  border-color: #c4a05a;
+  background: #c4a05a;
+  color: #ffffff;
+}
+.home-hero .home-gold-button {
+  color: #e0c27f;
+  transition: background-color 0.4s ease, color 0.4s ease, border-color 0.4s ease;
+}
+.home-hero .home-gold-button:hover,
+.home-hero .home-gold-button:focus-visible {
+  color: #ffffff;
+}
