@@ -509,6 +509,27 @@ function CustomerReviews({ items }) {
   );
 }
 
+/** Vidéo de fond de la bannière : muette, en boucle ; image fixe si l'on préfère moins d'animations. */
+function HeroVideo() {
+  const [reduceMotion] = useState(() => window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (reduceMotion) {
+    return <img className="home-hero__video" src="/videos/hero-accueil-poster.jpg" alt="" />;
+  }
+  return (
+    <video
+      className="home-hero__video"
+      src="/videos/hero-accueil-15s.mp4"
+      poster="/videos/hero-accueil-poster.jpg"
+      autoPlay
+      muted
+      loop
+      playsInline
+      preload="auto"
+      disablePictureInPicture
+    />
+  );
+}
+
 export default function HomePage() {
   // Chaque visite de l'accueil rejoue la bannière : les sections attendent sa fin
   useState(() => {
@@ -587,7 +608,7 @@ export default function HomePage() {
       {/* 1. BANNIÈRE D'ACCUEIL */}
       <section className="home-hero" aria-labelledby="home-title">
         <div className="home-hero__photo" aria-hidden="true">
-          <img src="/encensoir-hero.png" alt="" />
+          <HeroVideo />
         </div>
         <div className="home-hero__veil" aria-hidden="true" />
         <div className="container home-hero__container">

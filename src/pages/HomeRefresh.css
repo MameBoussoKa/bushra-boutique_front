@@ -1771,3 +1771,25 @@
 @media (max-width: 600px) {
   .home-reviews__grid { columns: 2; margin-top: calc(-1 * clamp(5.5rem, 10vw, 8.5rem)); }
 }
+
+/* =====================================================
+   Bannière : vidéo de fond (remplace la photo et son zoom lent)
+   ===================================================== */
+.home-hero .home-hero__photo {
+  background: #2a1a0c url('/videos/hero-accueil-poster.jpg') center / cover no-repeat;
+  overflow: hidden;
+}
+
+.home-hero .home-hero__photo .home-hero__video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 50%;
+  animation: none;
+}
+
+@media (max-width: 900px) {
+  /* Téléphone : l'encensoir (au centre de la vidéo) reste au milieu */
+  .home-hero .home-hero__photo .home-hero__video { object-position: 49% 50%; }
+}
