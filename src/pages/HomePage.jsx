@@ -2,28 +2,22 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  Quote,
   Sparkles,
   Star,
+  X,
   ZoomIn,
 } from 'lucide-react';
 import { api } from '../utils/api';
+import { PHOTO_CATALOG } from '../utils/catalog';
 import ProductCard from '../components/ProductCard';
+import RETOURS_CLIENTES from '../data/retoursClientes';
 import './HomePage.css';
 import './HomeRefresh.css';
 
-// Cercles des univers : chacun fait tourner ses propres photos (aucune photo partagée
-// entre deux cercles, donc jamais deux fois la même image à l'écran).
-const CATEGORY_CARDS = [
-  { name: 'Encensoirs', slug: 'encensoirs', images: ['/images/produits/bushra-71.jpg', '/images/produits/bushra-70.jpg', '/images/produits/bushra-72.jpg'] },
-  { name: 'Thiouraye Royal', slug: 'thiouraye', images: ['/images/produits/bushra-34.jpg', '/images/produits/bushra-36.jpg'] },
-  { name: 'Gowé Sénégalais', slug: 'gowe', images: ['/images/produits/bushra-40.jpg'] },
-  { name: 'Brumes & Sprays', slug: 'sprays', images: ['/images/produits/bushra-33.jpg'] },
-  { name: 'Paniers & Vétiver', slug: 'maison', images: ['/panier_thiep.jpg'] },
-  { name: 'Coffrets Prestige', slug: 'coffrets', images: ['/images/produits/bushra-35.jpg', '/images/produits/bushra-06.jpg'] },
-  { name: 'Artisanat d’Art', slug: 'artisanat', images: ['/images/produits/bushra-49.jpg', '/images/produits/bushra-20.jpg'] },
-  { name: 'Céramiques', slug: 'ceramiques', images: ['/images/produits/bushra-50.jpg', '/images/produits/bushra-67.jpg', '/images/produits/bushra-73.jpg'] },
-  { name: 'Mabkharas Bois', slug: 'bois', images: ['/images/produits/bushra-42.jpg', '/images/produits/bushra-02.jpg'] },
-].map((category) => ({ ...category, link: `/produits?category=${category.slug}` }));
+import { CATEGORY_CARDS } from '../data/univers';
 
 // Onglets de la section produits (modèle)
 const PRODUCT_TABS = [
@@ -209,15 +203,6 @@ const FALLBACK_FEATURES_ITEMS = [
 ];
 
 // « The best of the best » : uniquement des photos de produits, sans détails
-const BEST_OF_THE_BEST_IMAGES = [
-  { img: '/modele_rokhaya.jpg', alt: 'Mabkhara Rokhaya, coupe blanche et pied doré' },
-  { img: '/modele_olivia1 (1).jpg', alt: 'Encensoir Olivia en bois sculpté' },
-  { img: '/modele_diegbi.png', alt: 'Mabkhara Diég Bi en bois' },
-  { img: '/modele_marieme.jpg', alt: 'Encensoir Marieme cuivré' },
-  { img: '/modele_oumou.jpg', alt: 'Trio d’encensoirs Oumou roses' },
-  { img: '/IMG_5424.PNG', alt: 'Coquillage en céramique et son encens' },
-];
-
 const MARQUEE_WORDS = [
   'Bushra Machallah',
   'La révolution des encensoirs',
@@ -256,6 +241,12 @@ function SectionHeading({ eyebrow, title, subtitle, id, light = false }) {
   );
 }
 
+/** Fin de l'animation de la bannière (titre, slogan, bouton) : avant ce moment,
+ *  les sections déjà visibles attendent leur tour ; si on fait défiler, elles s'affichent. */
+let heroSequenceEndsAt = 0;
+// Bannière (≈ 4,3 s) puis cercles (≈ 1,5 s) : les autres sections viennent ensuite
+const HERO_SEQUENCE_MS = 4500;
+
 /** Apparition douce des éléments [data-reveal] quand ils entrent à l'écran. */
 function useReveal(deps = []) {
   useEffect(() => {
@@ -264,16 +255,23 @@ function useReveal(deps = []) {
       elements.forEach((element) => element.classList.add('is-visible'));
       return undefined;
     }
+    const timers = [];
     const observer = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('is-visible');
-          observer.unobserve(entry.target);
-        }
+        if (!entry.isIntersecting) return;
+        const target = entry.target;
+        observer.unobserve(target);
+        // Visible dès l'arrivée et sans défilement : on attend la fin de la bannière
+        const wait = window.scrollY < 40 ? heroSequenceEndsAt - performance.now() : 0;
+        if (wait > 0) timers.push(setTimeout(() => target.classList.add('is-visible'), wait));
+        else target.classList.add('is-visible');
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
     elements.forEach((element) => observer.observe(element));
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      timers.forEach(clearTimeout);
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);
 }
@@ -292,13 +290,31 @@ function CategoryCarousel({ categories }) {
     if (reduceMotion) return undefined;
     const rotation = setInterval(() => setTick((value) => value + 1), 4500);
 
+    // Téléphone et tablette : on avance d'un cercle entier à la fois (jamais de cercle coupé)
+    const stepMode = window.matchMedia('(max-width: 900px)');
+    const stepTimer = setInterval(() => {
+      const track = trackRef.current;
+      if (!track || pausedRef.current || !stepMode.matches) return;
+      const item = track.querySelector('.home-category');
+      if (!item) return;
+      const gap = parseFloat(getComputedStyle(track.firstElementChild).columnGap) || 0;
+      const itemWidth = item.getBoundingClientRect().width + gap;
+      const half = track.scrollWidth / 2;
+      if (track.scrollLeft + itemWidth >= half) {
+        track.style.scrollBehavior = 'auto';
+        track.scrollLeft -= half;
+        track.style.scrollBehavior = '';
+      }
+      track.scrollBy({ left: itemWidth, behavior: 'smooth' });
+    }, 3200);
+
     let frame;
     let last = performance.now();
     const step = (now) => {
       const track = trackRef.current;
       const elapsed = now - last;
       last = now;
-      if (track && !pausedRef.current) {
+      if (track && !pausedRef.current && !stepMode.matches) {
         track.scrollLeft += elapsed * 0.035;
         const half = track.scrollWidth / 2;
         if (track.scrollLeft >= half) track.scrollLeft -= half;
@@ -308,6 +324,7 @@ function CategoryCarousel({ categories }) {
     frame = requestAnimationFrame(step);
     return () => {
       clearInterval(rotation);
+      clearInterval(stepTimer);
       cancelAnimationFrame(frame);
     };
   }, []);
@@ -362,7 +379,144 @@ function CategoryCarousel({ categories }) {
   );
 }
 
+const RETOURS_PAR_PAGE = 12;
+
+/** Galerie des retours clientes : mosaïque + agrandissement plein écran. */
+function CustomerReviews({ items }) {
+  const [visibleCount, setVisibleCount] = useState(RETOURS_PAR_PAGE);
+  const [openIndex, setOpenIndex] = useState(null);
+  const touchStartX = useRef(null);
+  const visibleItems = items.slice(0, visibleCount);
+  const isOpen = openIndex !== null;
+
+  useReveal([visibleCount]);
+
+  const close = () => setOpenIndex(null);
+  const show = (step) => setOpenIndex((current) => (current + step + items.length) % items.length);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') close();
+      if (event.key === 'ArrowRight') show(1);
+      if (event.key === 'ArrowLeft') show(-1);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isOpen]);
+
+  const onTouchStart = (event) => { touchStartX.current = event.touches[0].clientX; };
+  const onTouchEnd = (event) => {
+    if (touchStartX.current === null) return;
+    const dx = event.changedTouches[0].clientX - touchStartX.current;
+    touchStartX.current = null;
+    if (Math.abs(dx) > 45) show(dx < 0 ? 1 : -1);
+  };
+
+  const current = isOpen ? items[openIndex] : null;
+
+  return (
+    <section className="home-reviews" aria-labelledby="home-reviews-title">
+      <div className="home-best__band home-reviews__band">
+        <div className="container">
+          <div className="home-reviews__icon" aria-hidden="true" data-reveal>
+            <Quote size={26} strokeWidth={1.3} />
+          </div>
+          <SectionHeading
+            id="home-reviews-title"
+            eyebrow="Ils nous font confiance"
+            title="Retours de nos clientes"
+            subtitle="Vos messages et vos photos, notre plus belle fierté"
+          />
+        </div>
+      </div>
+      <div className="container">
+        <div className="home-reviews__grid">
+          {visibleItems.map((item, index) => (
+            <button
+              type="button"
+              key={item.image}
+              className="home-reviews__item"
+              data-reveal
+              style={{ '--stagger': `${(index % 4) * 90}ms` }}
+              onClick={() => setOpenIndex(index)}
+              aria-label={`Agrandir : ${item.alt}`}
+            >
+              <img src={item.image} alt={item.alt} loading="lazy" />
+              <span className="home-reviews__zoom" aria-hidden="true"><ZoomIn size={20} strokeWidth={1.5} /></span>
+            </button>
+          ))}
+        </div>
+        {items.length > visibleCount && (
+          <div className="home-reviews__more" data-reveal>
+            <button
+              type="button"
+              className="home-reviews__more-btn"
+              onClick={() => setVisibleCount((count) => count + RETOURS_PAR_PAGE)}
+            >
+              Voir plus de retours
+            </button>
+          </div>
+        )}
+      </div>
+
+      {current && (
+        <div
+          className="home-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Retour client agrandi"
+          onClick={close}
+          onTouchStart={onTouchStart}
+          onTouchEnd={onTouchEnd}
+        >
+          <button type="button" className="home-lightbox__close" onClick={close} aria-label="Fermer">
+            <X size={26} strokeWidth={1.5} />
+          </button>
+          {items.length > 1 && (
+            <button
+              type="button"
+              className="home-lightbox__nav home-lightbox__nav--prev"
+              onClick={(event) => { event.stopPropagation(); show(-1); }}
+              aria-label="Précédent"
+            >
+              <ChevronLeft size={30} strokeWidth={1.4} />
+            </button>
+          )}
+          <figure className="home-lightbox__figure" onClick={(event) => event.stopPropagation()}>
+            <img key={current.image} src={current.image} alt={current.alt} />
+            <figcaption>{openIndex + 1} / {items.length}</figcaption>
+          </figure>
+          {items.length > 1 && (
+            <button
+              type="button"
+              className="home-lightbox__nav home-lightbox__nav--next"
+              onClick={(event) => { event.stopPropagation(); show(1); }}
+              aria-label="Suivant"
+            >
+              <ChevronRight size={30} strokeWidth={1.4} />
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
 export default function HomePage() {
+  // Chaque visite de l'accueil rejoue la bannière : les sections attendent sa fin
+  useState(() => {
+    heroSequenceEndsAt = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      ? 0
+      : performance.now() + HERO_SEQUENCE_MS;
+    return null;
+  });
   const [featuredProducts, setFeaturedProducts] = useState([]);
   const [newProducts, setNewProducts] = useState([]);
   const [categories, setCategories] = useState([]);
@@ -408,15 +562,22 @@ export default function HomePage() {
         ? [...featuredProducts, ...newProducts].reverse()
         : FALLBACK_FEATURES_ITEMS,
     };
+    // Catalogue de démonstration : on complète chaque onglet avec des photos produits
+    // (une tranche différente par onglet) pour avoir une rangée complète de 6.
+    const fillers = {
+      nouveautes: PHOTO_CATALOG.slice(40),
+      'meilleures-ventes': PHOTO_CATALOG.slice(10),
+      'coups-de-coeur': PHOTO_CATALOG.slice(25),
+    };
     const seenIds = new Set();
     const seenImages = new Set();
-    return (lists[activeTab] ?? []).filter((product) => {
+    return [...(lists[activeTab] ?? []), ...(fillers[activeTab] ?? [])].filter((product) => {
       const image = product.images?.[0]?.url || product.primary_image || product.image_url || product.id;
       if (seenIds.has(product.id) || seenImages.has(image)) return false;
       seenIds.add(product.id);
       seenImages.add(image);
       return true;
-    }).slice(0, 10);
+    }).slice(0, 6);
   }, [activeTab, featuredProducts, newProducts]);
 
   useReveal([activeTab, tabProducts.length]);
@@ -489,7 +650,7 @@ export default function HomePage() {
 
           <div className="home-catalog__grid home-catalog__grid--five" role="tabpanel" key={activeTab}>
             {tabProducts.map((product, index) => (
-              <div className="home-catalog__item" data-reveal style={{ '--stagger': `${(index % 5) * 120}ms` }} key={product.id}>
+              <div className="home-catalog__item" data-reveal style={{ '--stagger': `${(index % 6) * 80}ms` }} key={product.id}>
                 <ProductCard product={product} />
               </div>
             ))}
@@ -551,41 +712,8 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* 6. LE MEILLEUR DE BUSHRA — bandeau clair puis rangée de photos (modèle) */}
-      <section className="home-best" aria-labelledby="home-best-title">
-        <div className="home-best__band">
-          <div className="container">
-            <div className="home-best__stars" aria-hidden="true" data-reveal>
-              {[0, 1, 2, 3, 4].map((star) => (
-                <Star key={star} size={15} fill="currentColor" stroke="none" style={{ '--star': star }} />
-              ))}
-            </div>
-            <SectionHeading
-              id="home-best-title"
-              eyebrow="Sélection d’exception"
-              title="Le meilleur de Bushra"
-              subtitle="La quintessence de nos créations artisanales"
-            />
-          </div>
-        </div>
-        <div className="container">
-          <div className="home-best__strip">
-            {BEST_OF_THE_BEST_IMAGES.map((item, index) => (
-              <Link
-                to="/produits"
-                key={item.img}
-                className="home-best__tile"
-                aria-label={item.alt}
-                data-reveal
-                style={{ '--stagger': `${index * 140}ms` }}
-              >
-                <img src={item.img} alt={item.alt} loading="lazy" />
-                <span className="home-best__zoom" aria-hidden="true"><ZoomIn size={22} strokeWidth={1.5} /></span>
-              </Link>
-            ))}
-          </div>
-        </div>
-      </section>
+      {/* 6. RETOURS DE NOS CLIENTES (remplace « Le meilleur de Bushra ») */}
+      {RETOURS_CLIENTES.length > 0 && <CustomerReviews items={RETOURS_CLIENTES} />}
     </main>
   );
 }

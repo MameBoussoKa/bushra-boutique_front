@@ -1,10 +1,14 @@
 // ── ORDER CONFIRMATION ───────────────────────────────────────
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Check, Phone, Package, FileText, CheckCircle, Truck, Home, Leaf, FlaskConical, Globe, Gem, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { Check, Phone, Package, FileText, CheckCircle, Truck, Home, Leaf, FlaskConical, Globe, Gem, Mail, MapPin, MessageCircle, Quote, Sparkles, Star, ArrowLeft, ArrowRight, ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { SHOP, whatsappLink } from '../utils/shop';
 import { formatPrice } from '../utils/api';
 import './SimplePages.css';
+import RETOURS_CLIENTES, { MESSAGES_CLIENTES, MESSAGES_MAISON } from '../data/retoursClientes';
+
+// Vrais messages de clientes s'il y en a, sinon messages de la maison (signés Bushra)
+const TEMOIGNAGES = MESSAGES_CLIENTES.length ? MESSAGES_CLIENTES : MESSAGES_MAISON;
 
 export function OrderConfirmationPage() {
   const [params] = useSearchParams();
@@ -183,9 +187,170 @@ export function OrderTrackingPage() {
 }
 
 // ── ABOUT PAGE ────────────────────────────────────────────────
-export function AboutPage() {
+/** Apparition douce des blocs [data-ab-reveal] au défilement (une seule fois). */
+function useAboutReveal() {
+  useEffect(() => {
+    const elements = document.querySelectorAll('.ab [data-ab-reveal]');
+    if (!('IntersectionObserver' in window)) {
+      elements.forEach((element) => element.classList.add('is-in'));
+      return undefined;
+    }
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-in');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.15, rootMargin: '0px 0px -40px 0px' });
+    elements.forEach((element) => observer.observe(element));
+    return () => observer.disconnect();
+  }, []);
+}
+
+/** Messages de clientes (carrousel) + rangée de captures des retours. */
+function AboutTestimonials() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [openShot, setOpenShot] = useState(null);
+  const touchX = useRef(null);
+  const total = TEMOIGNAGES.length;
+  const current = total ? TEMOIGNAGES[index % total] : null;
+  // Même données que la galerie de l'accueil, dans un autre ordre
+  const shots = [...RETOURS_CLIENTES].reverse().slice(0, 6);
+  const show = (step) => setIndex((value) => (value + step + total) % total);
+  const showShot = (step) => setOpenShot((value) => (value + step + shots.length) % shots.length);
+
+  useEffect(() => {
+    if (total < 2 || paused) return undefined;
+    const timer = setInterval(() => setIndex((value) => (value + 1) % total), 6000);
+    return () => clearInterval(timer);
+  }, [total, index, paused]);
+
+  useEffect(() => {
+    if (openShot === null) return undefined;
+    const onKey = (event) => {
+      if (event.key === 'Escape') setOpenShot(null);
+      if (event.key === 'ArrowRight') showShot(1);
+      if (event.key === 'ArrowLeft') showShot(-1);
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [openShot === null]);
+
+  const swipe = (onLeft, onRight) => ({
+    onTouchStart: (event) => { touchX.current = event.touches[0].clientX; },
+    onTouchEnd: (event) => {
+      if (touchX.current === null) return;
+      const dx = event.changedTouches[0].clientX - touchX.current;
+      touchX.current = null;
+      if (Math.abs(dx) > 45) (dx < 0 ? onLeft : onRight)();
+    },
+  });
+
+  if (!current && !shots.length) return null;
+
   return (
-    <div className="simple-page">
+    <section className={`ab-testi${current ? '' : ' ab-testi--no-quote'}`} aria-label="Retours de nos clientes">
+      <div className="ab-testi__band">
+        <div className="container ab-testi__inner" data-ab-reveal>
+          <div className="ab-testi__stars" aria-hidden="true">
+            {[0, 1, 2, 3, 4].map((star) => (
+              <Star key={star} size={15} fill="currentColor" stroke="none" style={{ '--s': star }} />
+            ))}
+          </div>
+          {current ? (
+            <div
+              className="ab-testi__slider"
+              onMouseEnter={() => setPaused(true)}
+              onMouseLeave={() => setPaused(false)}
+              {...swipe(() => show(1), () => show(-1))}
+            >
+              {total > 1 && (
+                <button type="button" className="ab-testi__nav ab-testi__nav--prev" onClick={() => show(-1)} aria-label="Message précédent">
+                  <ArrowLeft size={18} strokeWidth={1.6} />
+                </button>
+              )}
+              <figure className="ab-testi__quote" key={index} aria-live="polite">
+                <blockquote>“{current.text}”</blockquote>
+                <figcaption>{current.author}</figcaption>
+              </figure>
+              {total > 1 && (
+                <button type="button" className="ab-testi__nav ab-testi__nav--next" onClick={() => show(1)} aria-label="Message suivant">
+                  <ArrowRight size={18} strokeWidth={1.6} />
+                </button>
+              )}
+            </div>
+          ) : (
+            <div className="ab-testi__quote">
+              <h2 className="ab-testi__title">Les retours de nos clientes</h2>
+              <p className="ab-testi__sub">Vos messages et vos photos, notre plus belle fierté</p>
+            </div>
+          )}
+        </div>
+      </div>
+      {shots.length > 0 && (
+        <div className="container">
+          <div className="ab-testi__strip">
+            {shots.map((item, i) => (
+              <button
+                type="button"
+                className="ab-testi__shot"
+                key={item.image}
+                data-ab-reveal
+                style={{ '--d': `${i * 90}ms` }}
+                onClick={() => setOpenShot(i)}
+                aria-label={`Agrandir : ${item.alt}`}
+              >
+                <img src={item.image} alt={item.alt} loading="lazy" />
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {openShot !== null && (
+        <div
+          className="home-lightbox"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Retour client agrandi"
+          onClick={() => setOpenShot(null)}
+          {...swipe(() => showShot(1), () => showShot(-1))}
+        >
+          <button type="button" className="home-lightbox__close" onClick={() => setOpenShot(null)} aria-label="Fermer">
+            <X size={26} strokeWidth={1.5} />
+          </button>
+          {shots.length > 1 && (
+            <button type="button" className="home-lightbox__nav home-lightbox__nav--prev" onClick={(event) => { event.stopPropagation(); showShot(-1); }} aria-label="Précédent">
+              <ChevronLeft size={30} strokeWidth={1.4} />
+            </button>
+          )}
+          <figure className="home-lightbox__figure" onClick={(event) => event.stopPropagation()}>
+            <img key={shots[openShot].image} src={shots[openShot].image} alt={shots[openShot].alt} />
+            <figcaption>{openShot + 1} / {shots.length}</figcaption>
+          </figure>
+          {shots.length > 1 && (
+            <button type="button" className="home-lightbox__nav home-lightbox__nav--next" onClick={(event) => { event.stopPropagation(); showShot(1); }} aria-label="Suivant">
+              <ChevronRight size={30} strokeWidth={1.4} />
+            </button>
+          )}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function AboutPage() {
+  useAboutReveal();
+
+  return (
+    <div className="simple-page ab">
       <PageBanner
         image="/images/banniere-boutique.jpg"
         position="center 16%"
@@ -194,69 +359,48 @@ export function AboutPage() {
         slogan="La révolution des encensoirs, née de l’art des senteurs sénégalaises"
       />
 
-      <div className="container about-body">
-        <div className="about-section">
-          <div className="about-text">
-            <h2 className="display-md">Qui sommes-nous ?</h2>
-            <div className="divider divider--left" />
-            <p className="body-lg" style={{ color: 'var(--color-ash)' }}>
-              Bushra Machallah est une boutique en ligne spécialisée dans les produits de senteur 
-              traditionnels du Sénégal. Fondée avec passion, nous proposons une sélection 
-              authentique d'encens, de bakhours, d'huiles parfumées et d'encensoirs artisanaux.
-            </p>
-            <p className="body" style={{ color: 'var(--color-smoke)', marginTop: '1rem' }}>
-              Notre mission est de valoriser le patrimoine olfactif sénégalais et de le rendre 
-              accessible à tous. Chaque produit est soigneusement sélectionné pour sa qualité, 
-              son authenticité et son respect des traditions ancestrales.
+      {/* 1. Qui sommes-nous ? — titre centré, texte étroit, grande photo */}
+      <section className="ab-who">
+        <div className="container">
+          <h2 className="ab-who__title" data-ab-reveal>Qui sommes-nous ?</h2>
+          <div className="ab-who__text" data-ab-reveal style={{ '--d': '150ms' }}>
+            <p>
+              Bushra Machallah est une boutique en ligne spécialisée dans les produits de senteur
+              traditionnels du Sénégal. Fondée avec passion, nous proposons une sélection authentique
+              d’encens, de bakhours, d’huiles parfumées et d’encensoirs artisanaux.
             </p>
           </div>
+          <figure className="ab-who__media" data-ab-reveal>
+            <img
+              src="/images/bushra-collection-supports.jpg"
+              alt="Encensoirs et bols en céramique Bushra Machallah sur supports dorés et argentés"
+            />
+          </figure>
 
-          <div className="about-values">
-            {[
-              { icon: <Leaf size={32} strokeWidth={1.5} />, title: '100% Naturel', desc: 'Tous nos produits sont naturels, sans additifs chimiques.', img: '/paniers-vetiver.png' },
-              { icon: <FlaskConical size={32} strokeWidth={1.5} />, title: 'Artisanal', desc: 'Fabriqués à la main par des artisans sénégalais.', img: '/encensoir6.png' },
-              { icon: <Globe size={32} strokeWidth={1.5} />, title: 'Local', desc: 'Nous soutenons les producteurs locaux du Sénégal.', img: '/gowe-thiouray.png' },
-              { icon: <Gem size={32} strokeWidth={1.5} />, title: 'Premium', desc: 'Une sélection rigoureuse des meilleurs produits.', img: '/encensoir2.png' },
-            ].map((v, i) => (
-              <div key={i} className="about-value-card">
-                <div className="about-value-card__img-wrap">
-                  <img src={v.img} alt={v.title} className="about-value-card__img" />
-                </div>
-                <h3 className="heading" style={{ marginBottom: '0.4rem', marginTop: '0.75rem' }}>{v.title}</h3>
-                <p style={{ color: 'var(--color-smoke)', fontSize: '0.85rem' }}>{v.desc}</p>
-              </div>
-            ))}
+          <div className="ab-pillars">
+            <article className="ab-pillar" data-ab-reveal>
+              <h3>Notre mission</h3>
+              <p>
+                Notre mission est de <strong>valoriser le patrimoine olfactif sénégalais</strong> et de
+                le rendre accessible à tous. Chaque produit est soigneusement sélectionné pour
+                sa <strong>qualité, son authenticité</strong> et son respect des traditions ancestrales.
+              </p>
+            </article>
+            <article className="ab-pillar" data-ab-reveal style={{ '--d': '150ms' }}>
+              <h3>Service client de qualité</h3>
+              <p>
+                Une question sur un produit, un conseil pour choisir votre encensoir ou le suivi
+                d’une commande ? Notre équipe vous répond <strong>directement sur WhatsApp, 7j/7</strong>,
+                avec attention et le sourire.
+              </p>
+            </article>
           </div>
         </div>
+      </section>
 
-        {/* Product showcase */}
-        <div className="about-products">
-          <h2 className="display-md" style={{ textAlign: 'center', marginBottom: 'var(--space-xl)' }}>
-            Quelques-uns de nos produits
-          </h2>
-          <div className="about-products__grid">
-            {[
-              { img: '/encensoir1.png', name: 'Mabkhara Prestige' },
-              { img: '/encensoir3.png', name: 'Mabkhara Noir' },
-              { img: '/sprays.png', name: 'Collection Sprays' },
-              { img: '/encensoir5.png', name: 'Mabkhara Bois' },
-            ].map((p, i) => (
-              <div key={i} className="about-product-thumb">
-                <img src={p.img} alt={p.name} />
-                <span>{p.name}</span>
-              </div>
-            ))}
-          </div>
-        </div>
+      {/* 1 bis. Messages et captures de nos clientes */}
+      <AboutTestimonials />
 
-        <div className="about-cta">
-          <h2 className="display-md">Prêt à découvrir nos senteurs ?</h2>
-          <div style={{ display: 'flex', gap: '1rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '2rem' }}>
-            <Link to="/produits" className="btn btn--primary">Explorer la boutique</Link>
-            <Link to="/contact" className="btn btn--outline">Nous contacter</Link>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

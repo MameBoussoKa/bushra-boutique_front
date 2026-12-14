@@ -2,7 +2,8 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { whatsappLink } from '../utils/shop';
-import { ShoppingBag, X, Menu, Home, Phone, ChevronRight, Store, Heart, MessageCircle } from 'lucide-react';
+import { ShoppingBag, X, Menu, Home, Store, Heart, MessageCircle, ArrowRight } from 'lucide-react';
+import { CATEGORY_CARDS } from '../data/univers';
 import { useWishlist } from '../utils/wishlist';
 import './Navbar.css';
 
@@ -42,6 +43,19 @@ export default function Navbar() {
       return () => clearTimeout(timer);
     }
   }, [count]);
+
+  // Menu ouvert : la page derrière ne défile plus, Échap referme
+  useEffect(() => {
+    if (!mobileMenuOpen) return undefined;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const onKey = (event) => { if (event.key === 'Escape') setMobileMenuOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => {
+      document.body.style.overflow = previousOverflow;
+      window.removeEventListener('keydown', onKey);
+    };
+  }, [mobileMenuOpen]);
 
   // Close menus on route change
   useEffect(() => {
@@ -146,75 +160,89 @@ export default function Navbar() {
         )}
       </div>
 
-      {/* Mobile Drawer Menu */}
-      <div className={`mobile-nav ${mobileMenuOpen ? 'mobile-nav--open' : ''}`}>
+      {/* Menu mobile (tiroir) — refonte Bushra : serif, filets dorés, univers en vignettes */}
+      <div
+        className={`mobile-nav bmenu ${mobileMenuOpen ? 'mobile-nav--open' : ''}`}
+        aria-hidden={!mobileMenuOpen}
+      >
         <div className="mobile-nav__backdrop" onClick={() => setMobileMenuOpen(false)} />
-        <div className="mobile-nav__panel">
-          <div className="mobile-nav__header">
-            <div className="mobile-nav__logo">
-              <img src="/logo-transparent.png" alt="Bushra Machallah" width={58} height={56} />
-            </div>
-            <button
-              onClick={() => setMobileMenuOpen(false)}
-              className="mobile-nav__close"
-              aria-label="Fermer"
-            >
-              <X size={22} />
+        <div className="mobile-nav__panel bmenu__panel" role="dialog" aria-modal="true" aria-label="Menu">
+          <div className="bmenu__header">
+            <Link to="/" className="bmenu__logo" onClick={() => setMobileMenuOpen(false)} aria-label="Accueil Bushra Machallah">
+              <img src="/logo-transparent.png" alt="Bushra Machallah" width={74} height={72} />
+            </Link>
+            <button onClick={() => setMobileMenuOpen(false)} className="bmenu__close" aria-label="Fermer le menu">
+              <X size={26} strokeWidth={1.2} />
             </button>
           </div>
 
-          <div className="mobile-nav__content">
-            <ul className="mobile-nav__links">
-              {navLinks.map((link) => (
-                <li key={link.label}>
+          <div className="bmenu__content">
+            <nav aria-label="Pages">
+              <ul className="bmenu__links">
+                {navLinks.map((link, index) => {
+                  const isActive = link.match
+                    ? location.pathname.startsWith(link.match)
+                    : location.pathname === link.to;
+                  return (
+                    <li key={link.label} style={{ '--i': index }}>
+                      <Link
+                        to={link.to}
+                        className={`bmenu__link${isActive ? ' bmenu__link--active' : ''}`}
+                        aria-current={isActive ? 'page' : undefined}
+                        onClick={() => setMobileMenuOpen(false)}
+                      >
+                        <span className="bmenu__num">{String(index + 1).padStart(2, '0')}</span>
+                        <span className="bmenu__label">{link.label}</span>
+                        <ArrowRight className="bmenu__arrow" size={18} strokeWidth={1.3} />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
+
+            <div className="bmenu__univers" style={{ '--i': 4 }}>
+              <span className="bmenu__eyebrow">Nos univers</span>
+              <div className="bmenu__cats">
+                {CATEGORY_CARDS.map((category) => (
                   <Link
-                    to={link.to}
-                    className="mobile-nav__link"
+                    key={category.slug}
+                    to={category.link}
+                    className="bmenu__cat"
                     onClick={() => setMobileMenuOpen(false)}
                   >
-                    <span>{link.label}</span>
-                    <ChevronRight size={18} />
+                    <span className="bmenu__cat-img">
+                      <img src={category.images[0]} alt="" loading="lazy" />
+                    </span>
+                    <span className="bmenu__cat-name">{category.name}</span>
                   </Link>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mobile-nav__categories">
-              <span className="mobile-nav__sublabel label">Nos Univers</span>
-              <div className="mobile-nav__cat-grid">
-                <Link to="/produits?category=encensoirs" className="mobile-nav__cat-chip" onClick={() => setMobileMenuOpen(false)}>
-                  Encensoirs
-                </Link>
-                <Link to="/produits?category=thiouraye" className="mobile-nav__cat-chip" onClick={() => setMobileMenuOpen(false)}>
-                  Thiouraye & Gowé
-                </Link>
-                <Link to="/produits?category=sprays" className="mobile-nav__cat-chip" onClick={() => setMobileMenuOpen(false)}>
-                  Sprays d'intérieur
-                </Link>
-                <Link to="/produits?category=maison" className="mobile-nav__cat-chip" onClick={() => setMobileMenuOpen(false)}>
-                  Paniers & Maison
-                </Link>
+                ))}
               </div>
             </div>
 
-            <div className="mobile-nav__footer">
-              <Link
-                to="/commande/suivi"
-                className="btn btn--outline btn--full"
-                onClick={() => setMobileMenuOpen(false)}
-              >
-                Suivre ma commande
-              </Link>
+            <div className="bmenu__footer" style={{ '--i': 5 }}>
+              <div className="bmenu__quick">
+                <Link to="/favoris" className="bmenu__quick-link" onClick={() => setMobileMenuOpen(false)}>
+                  <Heart size={17} strokeWidth={1.5} />
+                  <span>Mes favoris</span>
+                  {favorites.length > 0 && <span className="bmenu__count">{favorites.length}</span>}
+                </Link>
+                <Link to="/panier" className="bmenu__quick-link" onClick={() => setMobileMenuOpen(false)}>
+                  <ShoppingBag size={17} strokeWidth={1.5} />
+                  <span>Mon panier</span>
+                  {count > 0 && <span className="bmenu__count">{count}</span>}
+                </Link>
+              </div>
               <a
                 href={whatsappLink('Bonjour, j’ai une question sur un produit.')}
                 target="_blank"
                 rel="noreferrer"
-                className="btn btn--whatsapp btn--full"
-                style={{ marginTop: '0.65rem' }}
+                className="bmenu__whatsapp"
               >
-                <Phone size={16} />
-                <span>Service WhatsApp</span>
+                <MessageCircle size={18} strokeWidth={1.5} />
+                <span>Écrire sur WhatsApp</span>
               </a>
+              <p className="bmenu__place">Dakar · Sénégal</p>
             </div>
           </div>
         </div>

@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { useCart } from '../context/CartContext';
 import { getImageUrl, formatPrice } from '../utils/api';
 import { FALLBACK_IMAGE, SHOP, whatsappLink } from '../utils/shop';
-import { ShoppingBag, Trash2, Plus, Minus, MessageCircle, ArrowRight, Truck, Sparkles, ChevronRight } from 'lucide-react';
+import { ShoppingBag, Trash2, Plus, Minus, MessageCircle, ArrowRight, ChevronRight } from 'lucide-react';
 import './CartPage.css';
 import PageBanner from '../components/PageBanner';
 
@@ -13,8 +13,6 @@ export default function CartPage() {
   const { items, total, count, dispatch } = useCart();
   const navigate = useNavigate();
 
-  const progressPercent = Math.min(100, Math.round((total / FREE_SHIPPING_THRESHOLD) * 100));
-  const remainingForFreeShipping = Math.max(0, FREE_SHIPPING_THRESHOLD - total);
 
   if (items.length === 0) {
     return (
@@ -69,28 +67,6 @@ export default function CartPage() {
       </div>
 
       <div className="container cart-page__container">
-
-        {/* Free shipping banner */}
-        <div className="cart-shipping-banner">
-          <div className="cart-shipping-banner__text">
-            <Truck size={18} className="gold-text" />
-            {remainingForFreeShipping === 0 ? (
-              <span className="cart-shipping-banner__free">
-                <Sparkles size={15} /> Félicitations ! Votre commande bénéficie de la livraison gratuite à Dakar.
-              </span>
-            ) : (
-              <span>
-                Ajoutez <strong>{formatPrice(remainingForFreeShipping)}</strong> pour bénéficier de la <strong>livraison gratuite à Dakar</strong>.
-              </span>
-            )}
-          </div>
-          <div className="cart-shipping-banner__progress">
-            <div
-              className="cart-shipping-banner__bar"
-              style={{ width: `${progressPercent}%` }}
-            />
-          </div>
-        </div>
 
         <div className="cart-layout">
           {/* Items List */}
