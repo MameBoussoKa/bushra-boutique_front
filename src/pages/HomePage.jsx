@@ -210,12 +210,12 @@ const FALLBACK_FEATURES_ITEMS = [
 
 // « The best of the best » : uniquement des photos de produits, sans détails
 const BEST_OF_THE_BEST_IMAGES = [
-  { img: '/images/produits/bushra-31.jpg', alt: 'Mabkhara sur pied, coupe dorée et colonne cristal' },
-  { img: '/images/produits/bushra-27.jpg', alt: 'Encensoir doré ciselé sur colonne' },
-  { img: '/images/produits/bushra-26.jpg', alt: 'Duo d’encensoirs en céramique sur pieds rayonnants' },
-  { img: '/images/produits/bushra-47.jpg', alt: 'Coffre à encens blanc et or' },
-  { img: '/images/produits/bushra-15.jpg', alt: 'Encensoirs en céramique sur hauts pieds' },
-  { img: '/images/produits/bushra-13.jpg', alt: 'Trio d’encensoirs sur colonnes métalliques' },
+  { img: '/images/produits/bushra-59.jpg', alt: 'Duo de coupes blanche et noire sur pied doré' },
+  { img: '/images/produits/bushra-80.jpg', alt: 'Ensemble d’encensoirs dorés sur pieds rayonnants' },
+  { img: '/images/produits/bushra-51.jpg', alt: 'Dômes or, blanc, bronze et noir sur colonnes' },
+  { img: '/images/produits/bushra-30.jpg', alt: 'Encensoirs géométriques argent et bordeaux' },
+  { img: '/images/produits/bushra-39.jpg', alt: 'Duo d’encensoirs doré et blanc sur pied' },
+  { img: '/images/produits/bushra-46.jpg', alt: 'Duo d’encensoirs bleus sur pied' },
 ];
 
 const MARQUEE_WORDS = [

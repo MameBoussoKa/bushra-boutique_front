@@ -9,6 +9,7 @@ import {
 } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import './ProductDetailPage.css';
+import { PHOTO_CATALOG_BY_ID } from '../utils/catalog';
 import { getWishlistItems, toggleWishlist, useWishlist } from '../utils/wishlist';
 
 const LOCAL_FALLBACK_PRODUCTS = {
@@ -45,7 +46,7 @@ export default function ProductDetailPage() {
     const showLocal = () => {
       const fromCard = location.state?.product?.id === id ? location.state.product : null;
       const fromWishlist = getWishlistItems()[id] || null;
-      const fallback = fromCard || fromWishlist || LOCAL_FALLBACK_PRODUCTS[id] || Object.values(LOCAL_FALLBACK_PRODUCTS)[0];
+      const fallback = fromCard || fromWishlist || LOCAL_FALLBACK_PRODUCTS[id] || PHOTO_CATALOG_BY_ID[id] || Object.values(LOCAL_FALLBACK_PRODUCTS)[0];
       setProduct(fallback);
       setSelectedVariant(null);
       setSimilar(Object.values(LOCAL_FALLBACK_PRODUCTS).filter(p => p.id !== fallback.id));
@@ -85,8 +86,11 @@ export default function ProductDetailPage() {
   const mainImage = product?.images?.[activeImage]?.url || product?.primary_image || product?.image_url;
   const activeImgSrc = getImageUrl(mainImage || FALLBACK_IMAGE);
 
+  const onRequest = !!product?.price_on_request;
   const whatsappOrderLink = whatsappLink(
-    `Bonjour, je souhaite commander ${product?.name} (${formatPrice(currentPrice)}) en quantité ${qty}.`
+    onRequest
+      ? `Bonjour, je souhaite commander « ${product?.name} » en quantité ${qty}. Pouvez-vous m'indiquer le prix ?`
+      : `Bonjour, je souhaite commander ${product?.name} (${formatPrice(currentPrice)}) en quantité ${qty}.`
   );
 
   const handleAddToCart = () => {
@@ -217,6 +221,7 @@ export default function ProductDetailPage() {
           <h1 className="display-md product-summary__title">{product.name}</h1>
 
           {/* Reviews score */}
+          {!onRequest && (
           <div className="product-summary__rating-row">
             <div className="product-summary__stars">
               {[1, 2, 3, 4, 5].map((s) => (
@@ -233,14 +238,15 @@ export default function ProductDetailPage() {
               {Number(product.avg_rating || 5).toFixed(1)} / 5 ({product.review_count || 12} avis vérifiés)
             </span>
           </div>
+          )}
 
           {/* Price */}
           <div className="product-summary__price-box">
-            <span className="product-summary__price">{formatPrice(currentPrice)}</span>
-            {hasDiscount && (
+            <span className="product-summary__price">{onRequest ? 'Prix sur demande' : formatPrice(currentPrice)}</span>
+            {hasDiscount && !onRequest && (
               <span className="product-summary__compare-price">{formatPrice(comparePrice)}</span>
             )}
-            <span className="product-summary__tax-note">TTC · Paiement à la réception ou Wave</span>
+            <span className="product-summary__tax-note">{onRequest ? 'Contactez-nous sur WhatsApp pour connaître le prix' : 'TTC · Paiement à la réception ou Wave'}</span>
           </div>
 
           {/* Stock availability */}
@@ -301,6 +307,7 @@ export default function ProductDetailPage() {
               </button>
             </div>
 
+            {!onRequest && (
             <button
               onClick={handleAddToCart}
               disabled={!inStock}
@@ -318,15 +325,18 @@ export default function ProductDetailPage() {
                 </>
               )}
             </button>
+            )}
           </div>
 
 
           {/* Direct Buy & WhatsApp Buttons */}
           <div className="product-summary__secondary-actions">
-            <button onClick={handleBuyNow} className="btn btn--outline btn--full">
-              <span>Acheter maintenant</span>
-              <ArrowRight size={16} />
-            </button>
+            {!onRequest && (
+              <button onClick={handleBuyNow} className="btn btn--outline btn--full">
+                <span>Acheter maintenant</span>
+                <ArrowRight size={16} />
+              </button>
+            )}
 
             <a
               href={whatsappOrderLink}
@@ -335,7 +345,7 @@ export default function ProductDetailPage() {
               className="btn btn--whatsapp btn--full"
             >
               <MessageCircle size={18} />
-              <span>Commander en 1 clic sur WhatsApp</span>
+              <span>{onRequest ? 'Commander sur WhatsApp' : 'Commander en 1 clic sur WhatsApp'}</span>
             </a>
           </div>
 

@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { Heart, Flame, ShoppingBag, Check } from 'lucide-react';
+import { Heart, Flame, ShoppingBag, Check, MessageCircle } from 'lucide-react';
 import { useCart } from '../context/CartContext';
 import { getImageUrl, formatPrice } from '../utils/api';
+import { whatsappLink } from '../utils/shop';
 import { rememberWishlistItem, toggleWishlist, useWishlist } from '../utils/wishlist';
 import './ProductCard.css';
 
@@ -26,6 +27,8 @@ export default function ProductCard({ product }) {
   const productUrl = `/produits/${product.id}`;
   // Produit à plusieurs variantes : le choix se fait sur la fiche
   const needsProductPage = (product.variants?.length ?? 0) > 1;
+  // Prix communiqué sur demande : on commande directement sur WhatsApp
+  const onRequest = !!product.price_on_request;
 
   const handleFavorite = (event) => {
     event.preventDefault();
@@ -69,7 +72,9 @@ export default function ProductCard({ product }) {
         </span>
         <span className="product-card__details">
           <span className="product-card__title">{product.name}</span>
-          <span className="product-card__price">{formatPrice(price)}</span>
+          <span className={`product-card__price${onRequest ? ' product-card__price--request' : ''}`}>
+            {onRequest ? 'Prix sur demande' : formatPrice(price)}
+          </span>
         </span>
       </Link>
 
@@ -83,14 +88,26 @@ export default function ProductCard({ product }) {
         <Heart size={16} strokeWidth={1.7} fill={isFavorite ? 'currentColor' : 'none'} />
       </button>
 
-      <button
-        type="button"
-        className={`product-card__cart-btn${added ? ' product-card__cart-btn--added' : ''}`}
-        onClick={handleAddToCart}
-        aria-label={needsProductPage ? `Choisir ${product.name}` : `Ajouter ${product.name} au panier`}
-      >
-        {added ? <Check size={17} strokeWidth={2} /> : <ShoppingBag size={17} strokeWidth={1.7} />}
-      </button>
+      {onRequest ? (
+        <a
+          href={whatsappLink(`Bonjour, je souhaite commander « ${product.name} ». Pouvez-vous m'indiquer le prix ?`)}
+          target="_blank"
+          rel="noreferrer"
+          className="product-card__cart-btn product-card__cart-btn--whatsapp"
+          aria-label={`Commander ${product.name} sur WhatsApp`}
+        >
+          <MessageCircle size={17} strokeWidth={1.7} />
+        </a>
+      ) : (
+        <button
+          type="button"
+          className={`product-card__cart-btn${added ? ' product-card__cart-btn--added' : ''}`}
+          onClick={handleAddToCart}
+          aria-label={needsProductPage ? `Choisir ${product.name}` : `Ajouter ${product.name} au panier`}
+        >
+          {added ? <Check size={17} strokeWidth={2} /> : <ShoppingBag size={17} strokeWidth={1.7} />}
+        </button>
+      )}
     </article>
   );
 }

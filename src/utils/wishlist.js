@@ -32,6 +32,8 @@ function snapshot(id, product) {
     base_price: Number(product.base_price || product.price || 0),
     primary_image: product.images?.[0]?.url || product.primary_image || product.image_url || null,
     variants: product.variants,
+    price_on_request: !!product.price_on_request,
+    category_name: product.category_name,
   };
 }
 

@@ -199,3 +199,10 @@
   background: transparent;
   color: #c4a05a;
 }
+
+/* Prix sur demande : texte discret doré, commande sur WhatsApp */
+.product-card__price--request {
+  font-weight: 600;
+  font-size: 0.82rem;
+  color: #8f6f32;
+}

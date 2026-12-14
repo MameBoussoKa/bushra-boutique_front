@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../utils/api';
+import { PHOTO_CATALOG } from '../utils/catalog';
 import { Search, SlidersHorizontal, X, ArrowUpDown, Sparkles } from 'lucide-react';
 import ProductCard from '../components/ProductCard';
 import './ProductsPage.css';
@@ -9,7 +10,7 @@ import PageBanner from '../components/PageBanner';
 const LIMIT = 12;
 
 // Catalogue de secours affiché si l'API est indisponible (fiches non commandables)
-const DEFAULT_PRODUCTS = [
+const BASE_PRODUCTS = [
   { id: 'demo-p1', name: 'Mabkhara Prestige Bushra', category_name: 'Encensoirs', price: 25000, compare_price: 32000, is_featured: true, image_url: '/images/produits/bushra-71.jpg', avg_rating: 5, review_count: 24 },
   { id: 'demo-p2', name: 'Mabkhara Tagine Doré', category_name: 'Encensoirs', price: 20000, is_featured: true, image_url: '/images/produits/bushra-68.jpg', avg_rating: 4.9, review_count: 18 },
   { id: 'demo-p3', name: 'Thiouraye Gowé & Bushra Velours', category_name: 'Thiouraye', price: 15000, compare_price: 18500, is_featured: true, image_url: '/images/produits/bushra-34.jpg', avg_rating: 5, review_count: 42 },
@@ -21,12 +22,18 @@ const DEFAULT_PRODUCTS = [
   { id: 'demo-p9', name: 'Mabkhara Olivia Cuivrée', category_name: 'Encensoirs', price: 30000, is_new: true, image_url: '/images/produits/bushra-10.jpg', avg_rating: 4.8, review_count: 6 },
 ];
 
+// Catalogue complet : fiches avec prix + toutes les photos produits (prix sur demande)
+const DEFAULT_PRODUCTS = [...BASE_PRODUCTS, ...PHOTO_CATALOG];
+
 const FALLBACK_CHIPS = [
   { value: 'encensoirs', label: 'Encensoirs' },
   { value: 'thiouraye', label: 'Thiouraye' },
   { value: 'gowe', label: 'Gowé' },
   { value: 'sprays', label: 'Sprays' },
   { value: 'maison', label: 'Maison' },
+  { value: 'coffres', label: 'Coffres' },
+  { value: 'supports', label: 'Supports' },
+  { value: 'accessoires', label: 'Accessoires' },
 ];
 
 const SORT_OPTIONS = [
@@ -44,16 +51,21 @@ function filterDemoCatalog({ search, category, minPrice, maxPrice, sortBy }) {
     list = list.filter(p => p.name.toLowerCase().includes(needle));
   }
   if (category) {
-    list = list.filter(p =>
-      p.category_name.toLowerCase().includes(category.toLowerCase()) ||
-      category.toLowerCase().includes(p.category_name.toLowerCase())
-    );
+    // Univers de l'accueil rapprochés des catégories du catalogue
+    const aliases = { coffrets: ['coffres'], bois: ['coffres'], ceramiques: ['encensoirs'], artisanat: ['supports', 'accessoires'] };
+    const wanted = [category.toLowerCase(), ...(aliases[category.toLowerCase()] || [])];
+    list = list.filter(p => {
+      const name = p.category_name.toLowerCase();
+      return wanted.some(w => name.includes(w) || w.includes(name));
+    });
   }
   if (minPrice) list = list.filter(p => p.price >= Number(minPrice));
   if (maxPrice) list = list.filter(p => p.price <= Number(maxPrice));
 
-  if (sortBy === 'price-asc')  list.sort((a, b) => a.price - b.price);
-  if (sortBy === 'price-desc') list.sort((a, b) => b.price - a.price);
+  // Les articles « prix sur demande » restent en fin de liste lors d'un tri par prix
+  const onRequestLast = (a, b) => Number(!!a.price_on_request) - Number(!!b.price_on_request);
+  if (sortBy === 'price-asc')  list.sort((a, b) => onRequestLast(a, b) || a.price - b.price);
+  if (sortBy === 'price-desc') list.sort((a, b) => onRequestLast(a, b) || b.price - a.price);
 
   return list;
 }
