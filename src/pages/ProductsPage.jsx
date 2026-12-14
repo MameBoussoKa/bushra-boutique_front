@@ -225,8 +225,8 @@ export default function ProductsPage() {
       {/* Page Header */}
       <PageBanner
         image={isNewest ? '/modele_kenza2.jpg' : '/images/banniere-boutique.jpg'}
-        position={isNewest ? 'center 60%' : 'right top'}
-        className={isNewest ? '' : 'page-banner--light'}
+        position={isNewest ? 'center 60%' : 'center 16%'}
+        className={isNewest ? '' : 'page-banner--photo'}
         eyebrow={isNewest ? 'Tout juste arrivés' : 'Boutique officielle Bushra'}
         title={searchParam ? `Recherche : « ${searchParam} »` : isNewest ? 'Nouveautés' : 'La Boutique'}
         slogan={isNewest
