@@ -840,3 +840,8 @@
     margin-top: 2.5rem;
   }
 }
+
+/* Cercles : chaque photo produit est entière, sans recadrage */
+.home-carousel .home-category .home-category__image {
+  transform: none;
+}

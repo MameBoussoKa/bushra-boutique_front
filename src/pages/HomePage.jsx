@@ -14,15 +14,15 @@ import './HomeRefresh.css';
 // Cercles des univers : chacun fait tourner ses propres photos (aucune photo partagée
 // entre deux cercles, donc jamais deux fois la même image à l'écran).
 const CATEGORY_CARDS = [
-  { name: 'Encensoirs', slug: 'encensoirs', images: ['/modele_argineL.jpg', '/modele_kenza.png'] },
-  { name: 'Thiouraye Royal', slug: 'thiouraye', images: ['/thiouray.jpg'], imgClass: 'home-category__image--jar-right' },
-  { name: 'Gowé Sénégalais', slug: 'gowe', images: ['/thiouray.jpg'], imgClass: 'home-category__image--jar-left' },
-  { name: 'Brumes & Sprays', slug: 'sprays', images: ['/sprays.png'] },
+  { name: 'Encensoirs', slug: 'encensoirs', images: ['/images/produits/bushra-71.jpg', '/images/produits/bushra-70.jpg', '/images/produits/bushra-72.jpg'] },
+  { name: 'Thiouraye Royal', slug: 'thiouraye', images: ['/images/produits/bushra-34.jpg', '/images/produits/bushra-36.jpg'] },
+  { name: 'Gowé Sénégalais', slug: 'gowe', images: ['/images/produits/bushra-40.jpg'] },
+  { name: 'Brumes & Sprays', slug: 'sprays', images: ['/images/produits/bushra-33.jpg'] },
   { name: 'Paniers & Vétiver', slug: 'maison', images: ['/panier_thiep.jpg'] },
-  { name: 'Coffrets Prestige', slug: 'coffrets', images: ['/modele_argines.jpg', '/Gemini_Generated_Image_ygukhoygukhoyguk.jpg'] },
-  { name: 'Artisanat d’Art', slug: 'artisanat', images: ['/modele_cockaine.jpg', '/modele_racky.jpg', '/te.jpg'] },
-  { name: 'Céramiques', slug: 'ceramiques', images: ['/model_arginePl.jpg', '/modele_arginne2.jpg', '/modele_olivia.jpg'] },
-  { name: 'Mabkharas Bois', slug: 'bois', images: ['/encensoir6.png'] },
+  { name: 'Coffrets Prestige', slug: 'coffrets', images: ['/images/produits/bushra-35.jpg', '/images/produits/bushra-06.jpg'] },
+  { name: 'Artisanat d’Art', slug: 'artisanat', images: ['/images/produits/bushra-49.jpg', '/images/produits/bushra-20.jpg'] },
+  { name: 'Céramiques', slug: 'ceramiques', images: ['/images/produits/bushra-50.jpg', '/images/produits/bushra-67.jpg', '/images/produits/bushra-73.jpg'] },
+  { name: 'Mabkharas Bois', slug: 'bois', images: ['/images/produits/bushra-42.jpg', '/images/produits/bushra-02.jpg'] },
 ].map((category) => ({ ...category, link: `/produits?category=${category.slug}` }));
 
 // Onglets de la section produits (modèle)
@@ -54,7 +54,7 @@ const FALLBACK_BEST_SELLERS = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 34,
-    primary_image: '/gowe-thiouray.png',
+    primary_image: '/images/produits/bushra-34.jpg',
     // is_featured: true,
   },
   {
@@ -65,7 +65,7 @@ const FALLBACK_BEST_SELLERS = [
     // compare_price: 32000,
     avg_rating: 5,
     review_count: 19,
-    primary_image: '/encensoir1.png',
+    primary_image: '/images/produits/bushra-70.jpg',
     // countdown: '363 : 18 : 14 : 25',
   },
   {
@@ -76,7 +76,7 @@ const FALLBACK_BEST_SELLERS = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 42,
-    primary_image: '/sprays.png',
+    primary_image: '/images/produits/bushra-33.jpg',
   },
   {
     id: 'fb-best-5',
@@ -86,7 +86,7 @@ const FALLBACK_BEST_SELLERS = [
     // compare_price: 45000,
     avg_rating: 5,
     review_count: 15,
-    primary_image: '/encensoir2.png',
+    primary_image: '/images/produits/bushra-68.jpg',
     // countdown: '363 : 18 : 14 : 25',
   },
 ];
@@ -100,7 +100,7 @@ const FALLBACK_NEW_LAUNCHES = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 8,
-    primary_image: '/encensoir3.png',
+    primary_image: '/images/produits/bushra-42.jpg',
     is_new: true,
   },
   {
@@ -111,7 +111,7 @@ const FALLBACK_NEW_LAUNCHES = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 12,
-    primary_image: '/gowe-thiouray.png',
+    primary_image: '/images/produits/bushra-40.jpg',
     is_new: true,
   },
   {
@@ -122,7 +122,7 @@ const FALLBACK_NEW_LAUNCHES = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 9,
-    primary_image: '/sprays.png',
+    primary_image: '/images/produits/bushra-33.jpg',
     is_new: true,
   },
   {
@@ -133,7 +133,7 @@ const FALLBACK_NEW_LAUNCHES = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 14,
-    primary_image: '/encensoir4.png',
+    primary_image: '/images/produits/bushra-10.jpg',
     is_new: true,
   },
   {
@@ -158,7 +158,7 @@ const FALLBACK_FEATURES_ITEMS = [
     compare_price: 35000,
     avg_rating: 5,
     review_count: 26,
-    primary_image: '/encensoir6.png',
+    primary_image: '/images/produits/bushra-08.jpg',
     is_featured: true,
   },
   {
@@ -169,7 +169,7 @@ const FALLBACK_FEATURES_ITEMS = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 31,
-    primary_image: '/gowe-thiouray.png',
+    primary_image: '/images/produits/bushra-36.jpg',
     is_featured: true,
   },
   {
@@ -180,7 +180,7 @@ const FALLBACK_FEATURES_ITEMS = [
     compare_price: 19000,
     avg_rating: 5,
     review_count: 18,
-    primary_image: '/sprays.png',
+    primary_image: '/images/produits/bushra-33.jpg',
     is_featured: true,
   },
   {
@@ -191,7 +191,7 @@ const FALLBACK_FEATURES_ITEMS = [
     compare_price: 0,
     avg_rating: 5,
     review_count: 15,
-    primary_image: '/encensoir5.png',
+    primary_image: '/images/produits/bushra-37.jpg',
     countdown: '363 : 18 : 14 : 25',
     is_featured: true,
   },
@@ -203,19 +203,19 @@ const FALLBACK_FEATURES_ITEMS = [
     compare_price: 58000,
     avg_rating: 5,
     review_count: 22,
-    primary_image: '/encensoir2.png',
+    primary_image: '/images/produits/bushra-35.jpg',
     is_featured: true,
   },
 ];
 
 // « The best of the best » : uniquement des photos de produits, sans détails
 const BEST_OF_THE_BEST_IMAGES = [
-  { img: '/modele_rokhaya.jpg', alt: 'Mabkhara Rokhaya, coupe blanche et pied doré' },
-  { img: '/modele_olivia1 (1).jpg', alt: 'Encensoir Olivia en bois sculpté' },
-  { img: '/modele_diegbi.png', alt: 'Mabkhara Diég Bi en bois' },
-  { img: '/modele_marieme.jpg', alt: 'Encensoir Marieme cuivré' },
-  { img: '/modele_oumou.jpg', alt: 'Trio d’encensoirs Oumou roses' },
-  { img: '/IMG_5424.PNG', alt: 'Coquillage en céramique et son encens' },
+  { img: '/images/produits/bushra-31.jpg', alt: 'Mabkhara sur pied, coupe dorée et colonne cristal' },
+  { img: '/images/produits/bushra-27.jpg', alt: 'Encensoir doré ciselé sur colonne' },
+  { img: '/images/produits/bushra-26.jpg', alt: 'Duo d’encensoirs en céramique sur pieds rayonnants' },
+  { img: '/images/produits/bushra-47.jpg', alt: 'Coffre à encens blanc et or' },
+  { img: '/images/produits/bushra-15.jpg', alt: 'Encensoirs en céramique sur hauts pieds' },
+  { img: '/images/produits/bushra-13.jpg', alt: 'Trio d’encensoirs sur colonnes métalliques' },
 ];
 
 const MARQUEE_WORDS = [
@@ -486,7 +486,7 @@ export default function HomePage() {
       {/* 4. LA MAISON BUSHRA — qui sommes-nous (photo à gauche, texte et photo à droite) */}
       <section className="home-about" aria-labelledby="home-about-title">
         <div className="home-about__media" data-reveal>
-          <img src="/maison-bushra-dame.jpg" alt="Une cliente de la maison Bushra en robe blanche, encensoir en argent à la main" loading="lazy" />
+          <img src="/images/produits/bushra-22.jpg" alt="Supports d’encensoir en spirale, coupes or, noire et argent" loading="lazy" />
         </div>
         <div className="home-about__body">
           <div className="home-about__text" data-reveal>
@@ -500,7 +500,7 @@ export default function HomePage() {
             <Link to="/a-propos" className="home-gold-button home-about__cta">Voir plus</Link>
           </div>
           <div className="home-about__photo" data-reveal style={{ '--stagger': '120ms' }}>
-            <img src="/maison-bushra-encensoirs.jpg" alt="Deux encensoirs en céramique Bushra Machallah sur pieds en métal" loading="lazy" />
+            <img src="/images/produits/bushra-66.jpg" alt="Deux encensoirs en céramique Bushra Machallah sur pieds en métal" loading="lazy" />
           </div>
         </div>
       </section>

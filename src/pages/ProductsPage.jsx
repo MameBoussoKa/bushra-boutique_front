@@ -10,15 +10,15 @@ const LIMIT = 12;
 
 // Catalogue de secours affiché si l'API est indisponible (fiches non commandables)
 const DEFAULT_PRODUCTS = [
-  { id: 'demo-p1', name: 'Mabkhara Prestige Bushra', category_name: 'Encensoirs', price: 25000, compare_price: 32000, is_featured: true, image_url: '/encensoir1.png', avg_rating: 5, review_count: 24 },
-  { id: 'demo-p2', name: 'Mabkhara Tagine Doré', category_name: 'Encensoirs', price: 20000, is_featured: true, image_url: '/encensoir2.png', avg_rating: 4.9, review_count: 18 },
-  { id: 'demo-p3', name: 'Thiouraye Gowé & Bushra Velours', category_name: 'Thiouraye', price: 15000, compare_price: 18500, is_featured: true, image_url: '/gowe-thiouray.png', avg_rating: 5, review_count: 42 },
-  { id: 'demo-p4', name: 'Mabkhara Bois & Cristal Diég Bi', category_name: 'Encensoirs', price: 30000, compare_price: 40000, is_featured: true, image_url: '/encensoir5.png', avg_rating: 5, review_count: 31 },
-  { id: 'demo-p5', name: "Trio Brumes d'Intérieur d'Exception", category_name: 'Sprays', price: 18000, is_featured: true, image_url: '/sprays.png', avg_rating: 4.8, review_count: 19 },
-  { id: 'demo-p6', name: 'Mabkhara Contemporaine Rokhaya', category_name: 'Encensoirs', price: 25000, is_featured: true, image_url: '/encensoir4.png', avg_rating: 4.9, review_count: 15 },
-  { id: 'demo-p7', name: 'Mabkhara Design Kenza', category_name: 'Encensoirs', price: 20000, is_featured: true, image_url: '/encensoir3.png', avg_rating: 4.7, review_count: 12 },
+  { id: 'demo-p1', name: 'Mabkhara Prestige Bushra', category_name: 'Encensoirs', price: 25000, compare_price: 32000, is_featured: true, image_url: '/images/produits/bushra-71.jpg', avg_rating: 5, review_count: 24 },
+  { id: 'demo-p2', name: 'Mabkhara Tagine Doré', category_name: 'Encensoirs', price: 20000, is_featured: true, image_url: '/images/produits/bushra-68.jpg', avg_rating: 4.9, review_count: 18 },
+  { id: 'demo-p3', name: 'Thiouraye Gowé & Bushra Velours', category_name: 'Thiouraye', price: 15000, compare_price: 18500, is_featured: true, image_url: '/images/produits/bushra-34.jpg', avg_rating: 5, review_count: 42 },
+  { id: 'demo-p4', name: 'Mabkhara Bois & Cristal Diég Bi', category_name: 'Encensoirs', price: 30000, compare_price: 40000, is_featured: true, image_url: '/images/produits/bushra-42.jpg', avg_rating: 5, review_count: 31 },
+  { id: 'demo-p5', name: "Trio Brumes d'Intérieur d'Exception", category_name: 'Sprays', price: 18000, is_featured: true, image_url: '/images/produits/bushra-33.jpg', avg_rating: 4.8, review_count: 19 },
+  { id: 'demo-p6', name: 'Mabkhara Contemporaine Rokhaya', category_name: 'Encensoirs', price: 25000, is_featured: true, image_url: '/images/produits/bushra-37.jpg', avg_rating: 4.9, review_count: 15 },
+  { id: 'demo-p7', name: 'Mabkhara Design Kenza', category_name: 'Encensoirs', price: 20000, is_featured: true, image_url: '/images/produits/bushra-08.jpg', avg_rating: 4.7, review_count: 12 },
   { id: 'demo-p8', name: 'Paniers Vétiver Purifiants & Thiep', category_name: 'Maison', price: 8000, is_featured: true, image_url: '/paniers-vetiver.png', avg_rating: 5, review_count: 27 },
-  { id: 'demo-p9', name: 'Mabkhara Olivia Cuivrée', category_name: 'Encensoirs', price: 30000, is_new: true, image_url: '/encensoir6.png', avg_rating: 4.8, review_count: 6 },
+  { id: 'demo-p9', name: 'Mabkhara Olivia Cuivrée', category_name: 'Encensoirs', price: 30000, is_new: true, image_url: '/images/produits/bushra-10.jpg', avg_rating: 4.8, review_count: 6 },
 ];
 
 const FALLBACK_CHIPS = [
